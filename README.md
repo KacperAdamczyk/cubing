@@ -73,6 +73,18 @@ From `apps/client`:
 
 Cube engine tests live in `packages/cube`; run them there with `bun test`.
 
+## TypeScript checks
+
+Run `bun run typecheck` from the root to build workspace declarations first. The client uses
+[svelte-check's experimental TypeScript 7 mode](https://github.com/sveltejs/language-tools/tree/master/packages/svelte-check#typescript-7-experimental)
+with `--tsgo` and TypeScript 7.1 installed as `@typescript/native`. The content mapper checks
+`.svelte` files under `src`. Give route functions in `.ts` files explicit types from
+`./$types.js`, since the mapper cannot infer those exports.
+
+Keep `typescript` at 6 in the client for SvelteKit's compiler API under Bun. TypeScript 7.1.2
+expects Node pipe handles that Bun 1.4.5 and 1.5.0 do not expose during Vitest startup.
+Before removing the companion, verify the Bun tests and SQLite prerender as well as type checking.
+
 ## Editing algorithm data
 
 Algorithm data lives in `packages/db/db.sqlite`. Edit it with Drizzle Studio

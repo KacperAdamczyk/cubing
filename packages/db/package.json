@@ -17,6 +17,7 @@
 	},
 	"scripts": {
 		"build": "bunup",
+		"check": "tsc --noEmit",
 		"dev": "bunup --watch",
 		"drizzle": "drizzle-kit",
 		"drizzle:push": "drizzle-kit push",
