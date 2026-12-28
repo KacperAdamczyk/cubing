@@ -1,8 +1,9 @@
 import * as repo from "#lib/server/repository.js";
+import type { EntryGenerator } from "./$types.js";
 
 export const prerender = true;
 
-export const entries = () =>
+export const entries: EntryGenerator = () =>
 	repo.getSets().flatMap((set) =>
 		repo.getSetSubsets(set.id).flatMap((subset) =>
 			repo.getSubsetCases(subset.id).map((c) => ({

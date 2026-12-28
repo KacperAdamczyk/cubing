@@ -8,7 +8,9 @@
 	// bundle the dead import (workerd has no bun:sqlite).
 	"alias": { "bun:sqlite": "./bun-sqlite-shim.js" },
 	"compatibility_date": "2025-09-23",
-	"compatibility_flags": ["nodejs_als"],
+	// Kit fetches prerendered remote data from the same hostname during trainer SSR.
+	// Route those requests through Cloudflare so /_app/remote/* reaches static assets.
+	"compatibility_flags": ["nodejs_als", "global_fetch_strictly_public"],
 	"assets": {
 		"binding": "ASSETS",
 		"directory": ".svelte-kit/cloudflare"
