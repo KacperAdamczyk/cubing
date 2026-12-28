@@ -1,19 +1,11 @@
 {
 	"$schema": "./node_modules/wrangler/config-schema.json",
 	"name": "cubing",
-	"main": ".svelte-kit/cloudflare/_worker.js",
-	// `db` (Drizzle + bun:sqlite) is pulled into the Worker bundle via the
-	// prerender remote functions, but all DB access is prerendered at build time —
-	// the Worker never runs it. Alias bun:sqlite to a no-op shim so wrangler can
-	// bundle the dead import (workerd has no bun:sqlite).
-	"alias": { "bun:sqlite": "./bun-sqlite-shim.js" },
+	"main": "@tanstack/solid-start/server-entry",
 	"compatibility_date": "2025-09-23",
-	// Kit fetches prerendered remote data from the same hostname during trainer SSR.
-	// Route those requests through Cloudflare so /_app/remote/* reaches static assets.
-	"compatibility_flags": ["nodejs_als", "global_fetch_strictly_public"],
+	"compatibility_flags": ["nodejs_compat"],
 	"assets": {
-		"binding": "ASSETS",
-		"directory": ".svelte-kit/cloudflare"
+		"html_handling": "drop-trailing-slash"
 	},
 	"routes": [{ "pattern": "cubing.admck.com", "custom_domain": true }],
 	"workers_dev": false,

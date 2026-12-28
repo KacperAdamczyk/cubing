@@ -1,70 +1,74 @@
 # AGENTS.md
 
-This file provides guidance to coding agents (Claude Code, Codex, …) when working with code in this repository.
+This file provides guidance to coding agents working in this repository.
 
-## Development Commands
+## Development commands
 
-This is a monorepo using Bun workspaces. The application is in `apps/client/` (SvelteKit).
+This Bun workspaces monorepo uses Turborepo. The TanStack Start and SolidJS application
+lives in `apps/client`. Install the pinned Bun version and Node.js 22.19 or newer.
 
-**From `apps/client/`:**
-- `bun run dev` - Start the Vite dev server through [portless](https://github.com/vercel-labs/portless) at a stable named URL: `https://cubing.localhost` (`:1355` when the proxy runs unprivileged). Vite's own port comes from `PORTLESS_APP_PORT`/random; `.claude/launch.json` sets it from the harness-assigned `$PORT` (`autoPort`), so previews use `http://localhost:<port>` directly. A second `bun run dev` in the same worktree fails with a portless route conflict — reuse the running server instead (git worktrees get their own `<branch>.cubing.localhost` route automatically).
-- `bun run build` - Build to `.svelte-kit/cloudflare/` (adapter-cloudflare, fully prerendered)
-- `bun run preview` - Preview the production build (`bunx --bun vite preview`; Bun runtime so the dynamic trainer routes can evaluate `db`)
-- `bun run deploy` - Deploy to Cloudflare Workers (`wrangler deploy`, uses `apps/client/wrangler.jsonc`)
-- `bunx wrangler dev --port 8788 --local-upstream localhost:8788 --upstream-protocol http` - Run the built Worker locally (from `apps/client`, after a build). The `--local-upstream` flags are required: plain `wrangler dev` simulates the custom-domain route, making `event.url.origin` the production domain, so the prerendered remote functions would fetch their JSON from the live site instead of the local assets
-- `bun run test` - Run Vitest unit tests (server project, under Bun)
-- `bun run check` - Run `svelte-check` for type/syntax errors
+Run these from the root.
 
-**From the repo root** (Biome is the single formatter/linter for the whole monorepo, Svelte files included — config in `biome.json`):
-- `bun run lint` - `biome check .` (formatting, import order and lint rules; this is what CI runs)
-- `bun run format` - `biome check --write .` (apply formatting, import sorting and safe lint fixes)
-- `bun run typecheck` / `test` / `build` - run the workspace tasks through turbo (`typecheck` = `svelte-check`)
+- `bun install --frozen-lockfile` installs the workspace dependencies.
+- `bun run dev` builds dependencies, starts the client and watches the workspace packages.
+- `bun run lint` and `bun run format` run Biome. The root `biome.json` covers the whole repo.
+- `bun run typecheck`, `bun run test` and `bun run build` run workspace tasks in dependency order.
 
-> `dev`/`build`/`test` run under the **Bun runtime** (`bunx --bun …` in the scripts) because `packages/db` reads `bun:sqlite` during prerender; plain Node fails with `ERR_UNSUPPORTED_ESM_URL_SCHEME`. Editing data in `packages/db/db.sqlite` requires `bun run --filter db build` before a client build so the externalized `db` resolves the latest file.
+After building the workspace packages, the following commands work from `apps/client`.
 
-## Architecture Overview
+- `bun run dev` starts Vite through [Portless](https://github.com/vercel-labs/portless) at
+  `https://cubing.localhost` (port `1355` when unprivileged). Reuse the server in a worktree
+  to avoid route conflicts. Git worktrees get their own `<branch>.cubing.localhost` route.
+  The harness sets `PORTLESS_APP_PORT` from `$PORT` in `.claude/launch.json` for direct
+  previews on `http://localhost:<port>`.
+- `bun run check` runs `tsc --noEmit`.
+- `bun run build` generates static pages and assets in `dist/client` and the Worker in `dist/server`.
+- `bun run preview` serves the production build through the Cloudflare Vite plugin.
+- `bunx wrangler dev --port 8788` runs the built Worker locally.
+- `bun run deploy --dry-run` verifies packaging. `bun run deploy` publishes to Cloudflare Workers.
 
-A **Rubik's Cube algorithm learning application** built with:
-- **SvelteKit 3** - file-based routing, prerendered except the trainer (`adapter-cloudflare`, deployed to Cloudflare Workers)
-- **Svelte 5** - runes-mode components
-- **TypeScript** - type safety throughout
-- **Tailwind CSS 4 + daisyUI 5** - styling
-- **Vitest** - testing framework
+## Architecture
 
-### Core Structure
-
-**`packages/cube/`** - framework-agnostic 3D cube simulation engine (reused as-is). See `packages/cube/src/internals.md`. Key API: `algorithmToFaces`, `applyMoves`, `createCube`, `isCubeSolved`, `movesFromString`, `toColoredFaceGrids`, `getAdjacentPieces`, `Color`, `Face`.
-
-**`packages/db/`** - Drizzle + SQLite, the **source of truth** for algorithm data (cube → set → subset → case → algorithm). `index.ts` opens the committed `db.sqlite` read-only via `bun:sqlite` (Bun-only; runs at build/prerender time, never in the browser/Worker — the Worker bundle shims `bun:sqlite` via the `alias` in `wrangler.jsonc`, and the sqlite path falls back gracefully where `import.meta.url` is unusable, because the dynamic trainer routes *evaluate* the `db` module graph without ever querying it). Schema in `schema.ts`, migrations in `drizzle/`; edit data via Drizzle Studio / SQL and commit `db.sqlite`.
-
-**`apps/client/src/lib/server/` + `src/lib/data/`** - the data layer. `server/repository.ts` (server-only) queries `db` with Drizzle **relational queries (v2)** (`db.query.*` + `with`) and returns the join-shaped results directly — no manual stitching (`CaseWithContext` is the join shape; the sidebar tree is cube-rooted). `data/catalog.remote.ts` exposes cube/set/subset/case views as Zod-validated **`prerender` remote functions**; components `await` those (Svelte experimental async, `$derived(await …)`), with route params asserted non-null. `data/types.ts` mirrors `packages/db/schema.ts`. Everything is queried at prerender (build) time and inlined into the static output — no DB code reaches the browser/Worker.
-
-**`apps/client/src/lib/components/`** - UI components, incl. `cube/` (the 2D cube visualization: `CubeView`, `Face`, `Piece`, `PLL`, `OLL`, `F2L`, `LastLayer`).
-
-**`apps/client/src/lib/layout/`** - `AppSidebar`.
-
-**`apps/client/src/routes/`** - file-based routes: `/` (cube picker), `/[cubeId]`, `/[cubeId]/[setId]`, `/[cubeId]/[setId]/[subsetId]`, `/[cubeId]/[setId]/[subsetId]/[caseId]`, plus the trainer `/train` (selection tree) and `/train/session` (stepper), which opt out of prerendering (`train/+layout.ts`) and are SSR'd dynamically on the Worker so the `?cases=…` query renders server-side; the root `+layout.svelte` is the daisyUI drawer shell. Pages fetch data via remote functions (no universal `load`s); each dynamic route's `+page.server.ts` exports `entries()` for prerendering. SvelteKit 3: there is no `svelte.config.js` — all config (adapter, `experimental.remoteFunctions`, `compilerOptions.experimental.async`) is passed to the `sveltekit(...)` plugin in `vite.config.ts`, alongside `ssr.external: ['db']`. `src/lib` is imported via the `#lib/*` subpath import declared in `apps/client/package.json` (with file extensions, e.g. `#lib/data/format.js`); `$lib` no longer exists.
-
-**`apps/client/src/lib/training/`** - the algorithm trainer's state helpers. The selection and position live only in the URL (`/train?cases=Ua,Ub&…`, `/train/session?cases=…&step=2`, see `selection.ts`); the trainer routes are dynamic, so pages read `page.url.searchParams` directly (only build-time code must not touch `url.search` — the shared root layout guards with `building`) and write it with `goto(..., { replace: true, reset: false })` (a shallow `goto` would leave `page.url` stale; `page.url` is readonly in Kit 3). At runtime on the Worker the prerender remote functions never run their queries — SvelteKit fetches their build-time JSON from the deployment's own static assets. UI in `components/training/` (`SelectionTree` = daisyUI `menu` + `checkbox` + `<details>`, `TrainingCard` = preview/setup with the solution behind a reveal).
-
-**Data model:** navigation is `cube → set → subset → case` (cube is the top level; root `/` is the cube picker — currently a single `3x3`, ready for more sizes). `viewType` (`F2L`/`OLL`/`PLL`) lives on `set` and is inherited. Each algorithm is its own row; a case's `defaultAlgorithmId` is the "main" algorithm.
+- **`packages/cube`** contains the framework-independent cube engine. See
+  `packages/cube/src/internals.md` for moves, immutable cube transformations,
+  `algorithmToFaces`, `getAdjacentPieces` and `isCubeSolved`.
+- **`packages/db`** holds the Drizzle schema, migrations and committed `db.sqlite`.
+  Edit data through SQL or Drizzle Studio and commit the database. Restart the dev server
+  or run the root build to refresh the catalog.
+- **`apps/client/vite.config.ts`** runs in Node for the Cloudflare Vite plugin. At dev
+  startup and build time it invokes Bun to run `src/lib/server/repository.ts`. One Drizzle
+  relational query reads the public catalog in cube → set → subset → case → algorithm order.
+  Keep runtime database imports out of browser and Worker modules.
+- **`src/lib/data`** derives the catalog types from that query. `catalog.ts` reads the
+  `__CATALOG__` snapshot, resolves IDs within their parents and supplies navigation and counts.
+  The set defines `viewType` (F2L, OLL or PLL). Each case's `defaultAlgorithmId` selects
+  its main algorithm.
+- **`src/router.tsx` and `src/routes`** define TanStack Router navigation. The root
+  document and daisyUI drawer live in `__root.tsx`. Catalog pages from `/` down to
+  `/$cubeId/$setId/$subsetId/$caseId` are prerendered by crawling links. TanStack
+  generates `src/routeTree.gen.ts` on dev or build. Commit it with route changes and
+  leave the generated code to the plugin.
+- **`src/lib/components` and `src/lib/layout`** contain Solid components styled with
+  Tailwind CSS 4 and daisyUI 5. Cube diagrams live in `components/cube`. Use reactive
+  props, signals, memos, `<Show>` and `<For>`. Use typed `Link` destinations and params
+  for internal navigation. The client declares `#lib/*` subpath imports in `package.json`.
+- **`src/lib/training/selection.ts`** validates and formats trainer URLs. Both `/train`
+  and `/train/session` render dynamically on the Worker. Keep selection and position in
+  the search parameters, e.g. `/train/session?cases=Ua,Ub&step=2`. Selection edits
+  and step changes replace the current history entry. The current card owns reveal state.
 
 ## Testing
 
-- Tests use Vitest and are co-located with source files (`.test.ts`)
-- Run `bun run test` for the unit tests, or `bun run test:unit` for interactive watch mode
-- Cube engine tests live in `packages/cube`; run them with `bun test` there
+- Client Vitest tests live next to their source in `*.test.ts`. Run `bun run test` in
+  `apps/client` or `bun run test:unit` for watch mode. Vitest runs under Bun to read SQLite.
+- Playwright tests live in `apps/client/e2e`. Run `bunx playwright install chromium`
+  once, then `bun run test:e2e` in `apps/client` for production browser and SSR tests.
+- Run `bun test` in `packages/cube` for the engine tests.
 
 ## Deployment
 
-Deployed to **Cloudflare Workers** (static assets) at https://cubing.admck.com.
-- Config: `apps/client/wrangler.jsonc` (worker name `cubing`; custom domain set via `routes`).
-- CI: `.github/workflows/deploy.yml` runs on every push to `main` (GitHub `production` environment; requires secrets `CLOUDFLARE_API_TOKEN` + `CLOUDFLARE_ACCOUNT_ID`).
-- Manual: `cd apps/client && bun run build && bun run deploy`.
-
-## Code Patterns
-
-- **Svelte 5 runes-mode components** (`$props`, `$state`, `$derived`); presentational components live in `src/lib/components`, the cube visualization in `src/lib/components/cube`
-- **Barrel exports** from `index.ts` files for clean imports
-- **Type-first development** with comprehensive TypeScript definitions
-- **Functional programming** patterns in cube operations (immutable transformations)
+The Worker `cubing` serves https://cubing.admck.com. Configuration lives in
+`apps/client/wrangler.jsonc`. Keep both `dist` and `.wrangler/deploy` in Turbo's build
+outputs so Wrangler finds the generated configuration after a cache hit.
+`.github/workflows/deploy.yml` builds and deploys on pushes to `main` using the
+GitHub `production` environment, `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`.

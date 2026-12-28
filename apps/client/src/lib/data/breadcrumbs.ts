@@ -1,45 +1,61 @@
-import { pickerPath, sessionPath } from "#lib/training/selection.js";
-import type { Breadcrumb, SidebarCube } from "./types";
+import { linkOptions } from "@tanstack/solid-router";
+import type { Catalog } from "./types";
 
-/** The part of the current URL the crumbs depend on (`search` carries a training selection). */
-export interface CrumbLocation {
-	pathname: string;
-	search: string;
+interface Params {
+	cubeId?: string;
+	setId?: string;
+	subsetId?: string;
+	caseId?: string;
 }
 
-export const getBreadcrumbs = (
-	tree: SidebarCube[],
-	params: Record<string, string>,
-	location?: CrumbLocation,
-): Breadcrumb[] => {
-	const crumbs: Breadcrumb[] = [{ name: "Algorithms", href: "/" }];
-
-	// The trainer lives outside the catalogue hierarchy; its crumbs keep the
-	// selection in the query so going "up" from a session lands on the picker
-	// with the same cases ticked.
-	if (location?.pathname === pickerPath || location?.pathname === sessionPath) {
-		crumbs.push({ name: "Training", href: `${pickerPath}${location.search}` });
-		if (location.pathname === sessionPath) {
-			crumbs.push({ name: "Session", href: `${sessionPath}${location.search}` });
-		}
-		return crumbs;
+export function getBreadcrumbs(tree: Catalog, params: Params, pathname: string) {
+	const home = { name: "Algorithms", link: linkOptions({ to: "/" }) };
+	// Preserve the session search when following the parent link back to the picker.
+	if (pathname === "/train" || pathname === "/train/session") {
+		const training = { name: "Training", link: linkOptions({ to: "/train", search: true }) };
+		return pathname === "/train"
+			? [home, training]
+			: [
+					home,
+					training,
+					{ name: "Session", link: linkOptions({ to: "/train/session", search: true }) },
+				];
 	}
 
-	const cube = params.cubeId ? tree.find((c) => c.id === params.cubeId) : undefined;
-	if (!cube) return crumbs;
-	crumbs.push({ name: cube.name, href: `/${cube.id}` });
+	const cube = tree.find((c) => c.id === params.cubeId);
+	if (!cube) return [home];
+	const cubeParams = { cubeId: cube.id };
+	const cubeCrumb = { name: cube.name, link: linkOptions({ to: "/$cubeId", params: cubeParams }) };
 
-	const set = params.setId ? cube.sets.find((s) => s.id === params.setId) : undefined;
-	if (!set) return crumbs;
-	crumbs.push({ name: set.name, href: `/${cube.id}/${set.id}` });
+	const set = cube.sets.find((s) => s.id === params.setId);
+	if (!set) return [home, cubeCrumb];
+	const setParams = { ...cubeParams, setId: set.id };
+	const setCrumb = {
+		name: set.name,
+		link: linkOptions({ to: "/$cubeId/$setId", params: setParams }),
+	};
 
-	const subset = params.subsetId ? set.subsets.find((s) => s.id === params.subsetId) : undefined;
-	if (!subset) return crumbs;
-	crumbs.push({ name: subset.name, href: `/${cube.id}/${set.id}/${subset.id}` });
+	const subset = set.subsets.find((s) => s.id === params.subsetId);
+	if (!subset) return [home, cubeCrumb, setCrumb];
+	const subsetParams = { ...setParams, subsetId: subset.id };
+	const subsetCrumb = {
+		name: subset.name,
+		link: linkOptions({ to: "/$cubeId/$setId/$subsetId", params: subsetParams }),
+	};
 
-	const c = params.caseId ? subset.cases.find((x) => x.id === params.caseId) : undefined;
-	if (!c) return crumbs;
-	crumbs.push({ name: c.name, href: `/${cube.id}/${set.id}/${subset.id}/${c.id}` });
-
-	return crumbs;
-};
+	const item = subset.cases.find((c) => c.id === params.caseId);
+	if (!item) return [home, cubeCrumb, setCrumb, subsetCrumb];
+	return [
+		home,
+		cubeCrumb,
+		setCrumb,
+		subsetCrumb,
+		{
+			name: item.name,
+			link: linkOptions({
+				to: "/$cubeId/$setId/$subsetId/$caseId",
+				params: { ...subsetParams, caseId: item.id },
+			}),
+		},
+	];
+}
