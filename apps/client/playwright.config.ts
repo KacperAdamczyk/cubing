@@ -1,6 +1,19 @@
 import { defineConfig } from "@playwright/test";
 
+const baseURL = "http://127.0.0.1:4173";
+
 export default defineConfig({
-	webServer: { command: "npm run build && npm run preview", port: 4173 },
-	testMatch: "**/*.e2e.{ts,js}",
+	testDir: "./e2e",
+	testMatch: "**/*.e2e.ts",
+	use: {
+		baseURL,
+		launchOptions: { executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH },
+	},
+	webServer: {
+		command: "bun run build && vite preview --host 127.0.0.1 --port 4173 --strictPort",
+		url: baseURL,
+		reuseExistingServer: !process.env.CI,
+		// Let Vite release its preview lock so consecutive test runs can start.
+		gracefulShutdown: { signal: "SIGINT", timeout: 5000 },
+	},
 });

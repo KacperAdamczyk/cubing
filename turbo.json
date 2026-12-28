@@ -1,17 +1,18 @@
 {
 	"$schema": "https://turborepo.com/schema.json",
+	"globalPassThroughEnv": ["CLOUDFLARE_CF_FETCH_ENABLED", "CF_SEND_TELEMETRY"],
 	"tasks": {
 		"build": {
-			"outputs": ["dist/**", ".svelte-kit/**", "build/**"],
+			"outputs": ["dist/**", ".cloudflare/output/**"],
 			"dependsOn": ["^build"]
 		},
 		"dev": {
 			"cache": false,
 			"persistent": true,
+			"passThroughEnv": ["PORT", "PORTLESS", "PORTLESS_*"],
 			"dependsOn": ["^build"]
 		},
 		"test": {
-			"outputs": ["coverage/**"],
 			"dependsOn": ["^build"]
 		},
 		"test:ui": {

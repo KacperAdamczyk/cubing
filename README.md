@@ -1,121 +1,69 @@
 # cubing
 
-A Rubik's Cube algorithm learning app: browse F2L, OLL and PLL cases with a 2D cube
-visualization of each one, and drill a chosen selection of cases in the trainer.
-
-Live at **https://cubing.admck.com**.
-
-Built with SvelteKit 3 (Svelte 5 runes), TypeScript, Tailwind CSS 4 + daisyUI 5, Drizzle +
-SQLite for the algorithm data, and deployed to Cloudflare Workers.
-
-## Repository layout
-
-This is a [Bun](https://bun.sh) workspaces monorepo orchestrated with [Turborepo](https://turborepo.com).
-
-```text
-apps/
-  client/        SvelteKit app (routes, UI components, data layer, trainer)
-packages/
-  cube/          Framework-agnostic cube simulation engine (moves, faces, solved checks)
-  db/            Drizzle schema + committed db.sqlite, the source of truth for algorithm data
-```
-
-- **`apps/client`** renders `cube → set → subset → case` pages. Everything except the trainer
-  is prerendered at build time: catalog data is read from `db` through prerendered remote
-  functions and inlined into the static output, so no database code runs in the browser or
-  Worker. The trainer (`/train`, `/train/session`) is rendered dynamically on the Worker and
-  keeps its state in the URL.
-- **`packages/cube`** is the engine behind the visualizations (`createCube`, `applyMoves`,
-  `algorithmToFaces`, `isCubeSolved`, …). See `packages/cube/src/internals.md`.
-- **`packages/db`** holds the schema (`schema.ts`), migrations (`drizzle/`) and the data
-  itself (`db.sqlite`), opened read-only via `bun:sqlite`.
-
-More architectural detail lives in [`AGENTS.md`](./AGENTS.md).
+Browse F2L, OLL and PLL algorithms, inspect each case on a cube diagram and drill a
+selection of cases in the trainer. The app runs at [cubing.admck.com](https://cubing.admck.com).
 
 ## Getting started
 
-Requires Bun (the version is pinned in `packageManager` in `package.json`). The app runs on
-the Bun runtime rather than Node, because `packages/db` uses `bun:sqlite` at build time.
+Use Node.js 26 and [Bun](https://bun.sh) 1.5. Run `nvm install` to select the Node
+version in `.nvmrc`. CI reads the same file and uses the Bun version pinned in
+`package.json`. Bun manages the workspaces and reads SQLite. Vite and the
+Cloudflare CLI (`cf`) run on Node.js.
 
 ```sh
-bun install
-cd apps/client
+bun install --frozen-lockfile
 bun run dev
 ```
 
-The dev server runs through [portless](https://github.com/vercel-labs/portless) at
-`https://cubing.localhost` (`:1355` if the proxy runs unprivileged). Git worktrees get their
-own `<branch>.cubing.localhost` route.
+Run these commands from the repository root so [Turborepo](https://turborepo.com) builds
+the cube engine first. [Portless](https://github.com/vercel-labs/portless) serves
+the app at `https://cubing.localhost` (port `1355` when unprivileged). Git worktrees get
+their own `<branch>.cubing.localhost` route.
+
+## Repository layout
+
+- [`apps/client`](./apps/client) uses SolidJS 2 with the TanStack Start and Router 2
+  release candidates, TypeScript, Tailwind CSS 4 and daisyUI 5. The build prerenders
+  the catalog. A Cloudflare Worker renders `/train` and `/train/session` from the
+  selection and step in the URL.
+- [`packages/cube`](./packages/cube) simulates moves, draws face grids and checks
+  algorithms. See [the cube engine guide](./packages/cube/src/internals.md).
+- [`packages/db`](./packages/db) contains the Drizzle schema, migrations and committed
+  `db.sqlite`. Bun loads this private workspace directly from TypeScript when Vite starts
+  or builds the app. The browser and Worker use the same public catalog snapshot.
+
+See [the client guide](./apps/client/README.md) for routes, tests and build outputs.
 
 ## Commands
 
-From the repo root:
+Run these from the repository root.
 
-| Command             | What it does                                                   |
-| :------------------ | :------------------------------------------------------------- |
-| `bun run build`     | Build every workspace (turbo)                                  |
-| `bun run test`      | Run every workspace's tests (turbo)                            |
-| `bun run typecheck` | `svelte-check` / `tsc` across workspaces (turbo)               |
-| `bun run lint`      | `biome check .`, the same check CI runs                        |
-| `bun run format`    | `biome check --write .` (format, sort imports, safe lint fixes) |
+| Command | Purpose |
+| --- | --- |
+| `bun run dev` | Start the client and watch the cube engine |
+| `bun run build` | Build the cube engine, static pages and Worker |
+| `bun run preview` | Preview the production build locally |
+| `bun run test` | Run the cube engine tests and client unit tests |
+| `bun run typecheck` | Build the cube engine declarations and run TypeScript checks |
+| `bun run lint` | Check formatting, imports and lint rules with Biome |
+| `bun run format` | Format, sort imports and apply safe fixes with Biome |
 
-From `apps/client`:
-
-| Command           | What it does                                                    |
-| :---------------- | :-------------------------------------------------------------- |
-| `bun run dev`     | Vite dev server via portless                                    |
-| `bun run build`   | Production build to `.svelte-kit/cloudflare/`                   |
-| `bun run preview` | Preview the production build                                    |
-| `bun run test`    | Vitest unit tests (run once)                                    |
-| `bun run test:unit` | Vitest in watch mode                                          |
-| `bun run check`   | `svelte-check` type check                                       |
-| `bun run deploy`  | `wrangler deploy` to Cloudflare Workers                         |
-
-Cube engine tests live in `packages/cube`; run them there with `bun test`.
-
-## TypeScript checks
-
-Run `bun run typecheck` from the root to build workspace declarations first. The client uses
-[svelte-check's experimental TypeScript 7 mode](https://github.com/sveltejs/language-tools/tree/master/packages/svelte-check#typescript-7-experimental)
-with `--tsgo` and TypeScript 7.1 installed as `@typescript/native`. The content mapper checks
-`.svelte` files under `src`. Give route functions in `.ts` files explicit types from
-`./$types.js`, since the mapper cannot infer those exports.
-
-Keep `typescript` at 6 in the client for SvelteKit's compiler API under Bun. TypeScript 7.1.2
-expects Node pipe handles that Bun 1.4.5 and 1.5.0 do not expose during Vitest startup.
-Before removing the companion, verify the Bun tests and SQLite prerender as well as type checking.
+Pull requests run the tests, lint, type checks and build in
+[`pr.yml`](./.github/workflows/pr.yml). Run the browser tests separately from `apps/client`.
 
 ## Editing algorithm data
 
-Algorithm data lives in `packages/db/db.sqlite`. Edit it with Drizzle Studio
-(`bun run --filter db drizzle:studio`) or SQL, commit the updated `db.sqlite`, and run
-`bun run --filter db build` before building the client so it picks up the latest data.
-
-## Testing
-
-Tests use Vitest and sit next to the code they cover (`*.test.ts`). CI (`.github/workflows/pr.yml`)
-runs tests, lint, typecheck and build on every pull request.
+Edit `packages/db/db.sqlite` with SQL or Drizzle Studio (`bun run --filter db drizzle:studio`).
+Commit the updated database. Restart the dev server to refresh its snapshot, or run
+`bun run build` from the root to rebuild the app.
 
 ## Deployment
 
-Pushes to `main` deploy automatically via `.github/workflows/deploy.yml`, which builds and runs
-`wrangler deploy` in the GitHub `production` environment (secrets `CLOUDFLARE_API_TOKEN` and
-`CLOUDFLARE_ACCOUNT_ID`). Worker config is in `apps/client/wrangler.jsonc`.
+Pushes to `main` trigger [the production workflow](./.github/workflows/deploy.yml).
+It builds the app and runs `cf deploy --prebuilt` with `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`
+from the GitHub `production` environment. Worker settings live in
+[`apps/client/cloudflare.config.ts`](./apps/client/cloudflare.config.ts).
 
-To deploy by hand:
-
-```sh
-cd apps/client
-bun run build
-bun run deploy
-```
-
-To run the built Worker locally (after a build), from `apps/client`:
-
-```sh
-bunx wrangler dev --port 8788 --local-upstream localhost:8788 --upstream-protocol http
-```
-
-The `--local-upstream` flags matter: without them wrangler simulates the custom-domain route
-and the prerendered remote functions fetch their data from the live site instead of the local
-build.
+For a manual deployment, run `bun run build` from the root and `bun run deploy` in
+`apps/client`. To inspect the package locally without publishing it, use
+`bun run deploy --dry-run` after building.

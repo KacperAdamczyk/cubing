@@ -1,50 +1,30 @@
-import adapter from "@sveltejs/adapter-cloudflare";
-import { sveltekit } from "@sveltejs/kit/vite";
+import { execFileSync } from "node:child_process";
+import { cloudflare } from "@cloudflare/vite-plugin";
+import solid from "@solidjs/vite-plugin";
 import tailwindcss from "@tailwindcss/vite";
-import { playwright } from "@vitest/browser-playwright";
-import { defineConfig } from "vitest/config";
+import { tanstackStart } from "@tanstack/solid-start/plugin/vite";
+import { defineConfig } from "vite";
 
-export default defineConfig({
+export default defineConfig(({ isPreview }) => ({
+	publicDir: "static",
+	// Discover Solid's web runtime before the first Worker request. A mid-render
+	// dependency optimization would reload the server and lose the router context.
+	environments: { ssr: { optimizeDeps: { include: ["@solidjs/web"] } } },
+	// Only the Vite config runs the Bun SQLite query. Both builds get plain data.
+	define: isPreview
+		? {}
+		: { __CATALOG__: execFileSync("bun", ["src/lib/server/repository.ts"], { encoding: "utf8" }) },
 	plugins: [
+		cloudflare({ viteEnvironment: { name: "ssr" } }),
 		tailwindcss(),
-		sveltekit({
-			compilerOptions: {
-				// Force runes mode for the project, except for libraries. Can be removed in svelte 6.
-				runes: ({ filename }) =>
-					filename.split(/[/\\]/).includes("node_modules") ? undefined : true,
-				experimental: { async: true },
+		tanstackStart({
+			prerender: {
+				enabled: true,
+				autoSubfolderIndex: false,
+				// Every catalog page is linked from the sidebar. The trainer needs live search params.
+				filter: ({ path }) => !path.startsWith("/train") && !path.includes("#"),
 			},
-			adapter: adapter(),
-			experimental: { remoteFunctions: true },
 		}),
+		solid({ ssr: true }),
 	],
-	ssr: { external: ["db"] },
-	test: {
-		expect: { requireAssertions: true },
-		projects: [
-			{
-				extends: "./vite.config.ts",
-				test: {
-					name: "client",
-					browser: {
-						enabled: true,
-						provider: playwright(),
-						instances: [{ browser: "chromium", headless: true }],
-					},
-					include: ["src/**/*.svelte.{test,spec}.{js,ts}"],
-					exclude: ["src/lib/server/**"],
-				},
-			},
-
-			{
-				extends: "./vite.config.ts",
-				test: {
-					name: "server",
-					environment: "node",
-					include: ["src/**/*.{test,spec}.{js,ts}"],
-					exclude: ["src/**/*.svelte.{test,spec}.{js,ts}"],
-				},
-			},
-		],
-	},
-});
+}));

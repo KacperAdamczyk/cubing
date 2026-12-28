@@ -4,8 +4,10 @@ node_modules
 .output
 .vercel
 .netlify
+.cloudflare
 .wrangler
-/.svelte-kit
+/.tanstack
+/dist
 /build
 
 # OS

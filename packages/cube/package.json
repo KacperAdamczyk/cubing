@@ -30,7 +30,7 @@
 		"typescript": "7.1.2"
 	},
 	"dependencies": {
-		"immer": "11.2.10",
+		"immer": "11.2.26",
 		"ts-pattern": "5.9.2"
 	}
 }

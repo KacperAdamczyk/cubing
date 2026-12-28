@@ -1,15 +1,18 @@
+import { defaultParseSearch } from "@tanstack/solid-router";
 import { describe, expect, it } from "vitest";
-import type { TrainingCube } from "#lib/data/types.js";
+import type { Cube } from "#lib/data/types.js";
 import {
 	flattenTree,
 	parseCaseIds,
 	parseStep,
 	resolveEntries,
+	stringifySearch,
 	toggleIds,
-	trainingHref,
+	trainingSearch,
+	validateTrainingSearch,
 } from "./selection";
 
-const tree: TrainingCube[] = [
+const tree: Cube[] = [
 	{
 		id: "3x3",
 		name: "3x3",
@@ -67,41 +70,49 @@ const tree: TrainingCube[] = [
 	},
 ];
 
+const parse = (query: string) => validateTrainingSearch(defaultParseSearch(query));
+
 describe("parseCaseIds", () => {
 	it("reads an ordered, de-duplicated list and ignores blanks", () => {
-		expect(parseCaseIds(new URLSearchParams("cases=Ub,Ua,,Ub, Aa"))).toEqual(["Ub", "Ua", "Aa"]);
+		expect(parseCaseIds(parse("cases=Ub,Ua,,Ub, Aa"))).toEqual(["Ub", "Ua", "Aa"]);
 	});
 
 	it("is empty when the param is missing", () => {
-		expect(parseCaseIds(new URLSearchParams(""))).toEqual([]);
+		expect(parseCaseIds(parse(""))).toEqual([]);
 	});
 });
 
 describe("parseStep", () => {
 	it("converts the 1-based step to a clamped 0-based index", () => {
-		expect(parseStep(new URLSearchParams("step=2"), 3)).toBe(1);
-		expect(parseStep(new URLSearchParams("step=9"), 3)).toBe(2);
-		expect(parseStep(new URLSearchParams("step=0"), 3)).toBe(0);
-		expect(parseStep(new URLSearchParams("step=nope"), 3)).toBe(0);
-		expect(parseStep(new URLSearchParams(""), 3)).toBe(0);
-		expect(parseStep(new URLSearchParams("step=2"), 0)).toBe(0);
+		expect(parseStep(parse("step=2"), 3)).toBe(1);
+		expect(parseStep(parse("step=9"), 3)).toBe(2);
+		expect(parseStep(parse("step=0"), 3)).toBe(0);
+		expect(parseStep(parse("step=nope"), 3)).toBe(0);
+		expect(parseStep(parse(""), 3)).toBe(0);
+		expect(parseStep(parse("step=2"), 0)).toBe(0);
 	});
 });
 
-describe("trainingHref", () => {
+describe("trainingSearch", () => {
 	it("keeps commas readable and omits an empty selection / first step", () => {
-		expect(trainingHref("/train", ["Ua", "Ub"])).toBe("/train?cases=Ua,Ub");
-		expect(trainingHref("/train", [])).toBe("/train");
-		expect(trainingHref("/train/session", ["Ua"], 0)).toBe("/train/session?cases=Ua");
-		expect(trainingHref("/train/session", ["Ua", "Ub"], 1)).toBe(
-			"/train/session?cases=Ua,Ub&step=2",
-		);
+		expect(stringifySearch(trainingSearch(["Ua", "Ub"]))).toBe("?cases=Ua,Ub");
+		expect(stringifySearch(trainingSearch([]))).toBe("");
+		expect(stringifySearch(trainingSearch(["Ua"], 0))).toBe("?cases=Ua");
+		expect(stringifySearch(trainingSearch(["Ua", "Ub"], 1))).toBe("?cases=Ua,Ub&step=2");
 	});
 
-	it("round-trips through the parsers", () => {
-		const url = new URL(trainingHref("/train/session", ["F2L-6-FR", "OLL-21"], 1), "http://x");
-		expect(parseCaseIds(url.searchParams)).toEqual(["F2L-6-FR", "OLL-21"]);
-		expect(parseStep(url.searchParams, 2)).toBe(1);
+	it("round-trips through the router's search parser", () => {
+		const search = parse(stringifySearch(trainingSearch(["F2L-6-FR", "OLL-21"], 1)));
+		expect(parseCaseIds(search)).toEqual(["F2L-6-FR", "OLL-21"]);
+		expect(parseStep(search, 2)).toBe(1);
+	});
+
+	it("accepts encoded separators, repeated keys and invalid inputs", () => {
+		const query = parse("?cases=Ub%2CUa&cases=Aa&step=2&step=3");
+		expect(parseCaseIds(query)).toEqual(["Ub", "Ua"]);
+		expect(parseStep(query, 3)).toBe(1);
+		expect(parseCaseIds(parse("?cases=%7B%7D"))).toEqual([]);
+		expect(parseStep(parse("?step=true"), 3)).toBe(0);
 	});
 });
 

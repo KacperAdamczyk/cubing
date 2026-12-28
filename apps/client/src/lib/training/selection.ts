@@ -1,53 +1,53 @@
-import type { TrainingCube, TrainingEntry } from "#lib/data/types.js";
+import { defaultStringifySearch, type SearchSerializer } from "@tanstack/solid-router";
+import type { Cube, TrainingEntry } from "#lib/data/types.js";
 
-/* The training selection lives in the URL so a session is shareable, survives a
- * reload and round-trips between the picker and the stepper:
- *   /train?cases=Ua,Ub,H            — the picker, with those cases ticked
- *   /train/session?cases=Ua,Ub,H&step=2 — the stepper, on its 2nd case
- * `cases` is an ordered, comma-separated list of case ids (the order is the
- * training order); `step` is 1-based. */
+/** Both trainer routes use the same shareable search, e.g. ?cases=Ua,Ub,H&step=2. */
+export interface TrainingSearch {
+	cases?: string;
+	step?: number;
+}
 
-export const pickerPath = "/train";
-export const sessionPath = "/train/session";
+// Repeated query parameters use the first value, as in URLSearchParams.get.
+const first = (value: unknown): unknown => (Array.isArray(value) ? value[0] : value);
 
-const casesParam = "cases";
-const stepParam = "step";
+export function validateTrainingSearch(search: Record<string, unknown>): TrainingSearch {
+	const cases = first(search.cases);
+	const step = first(search.step);
+	const position =
+		typeof step === "string" || typeof step === "number"
+			? Number.parseInt(String(step), 10)
+			: Number.NaN;
+	return {
+		cases: typeof cases === "string" ? cases : undefined,
+		step: Number.isFinite(position) ? position : undefined,
+	};
+}
 
-/** The case ids from `?cases=`, in URL order, de-duplicated; empty when absent. */
-export const parseCaseIds = (params: Pick<URLSearchParams, "get">): string[] => [
+/** De-duplicate case IDs in URL order and ignore blanks. */
+export const parseCaseIds = ({ cases }: TrainingSearch) => [
 	...new Set(
-		(params.get(casesParam) ?? "")
+		(cases ?? "")
 			.split(",")
 			.map((id) => id.trim())
 			.filter(Boolean),
 	),
 ];
 
-/**
- * The 0-based index encoded by `?step=` (1-based in the URL), clamped into
- * `[0, total - 1]`; anything unparsable falls back to the first step.
- */
-export const parseStep = (params: Pick<URLSearchParams, "get">, total: number): number => {
-	const step = Number.parseInt(params.get(stepParam) ?? "", 10);
-	if (!Number.isFinite(step) || total <= 0) return 0;
-	return Math.min(Math.max(step - 1, 0), total - 1);
-};
+/** Convert a one-based URL step to a valid zero-based index. */
+export const parseStep = ({ step = 1 }: TrainingSearch, total: number) =>
+	Math.max(0, Math.min(step - 1, total - 1));
 
-/**
- * Builds a training URL. Commas are left unencoded on purpose — ids are
- * URL-safe slugs and `?cases=Ua,Ub,H` reads better than `Ua%2CUb%2CH`.
- * `step` is the 0-based index and is written 1-based.
- */
-export const trainingHref = (path: string, ids: readonly string[], step?: number): string => {
-	const query = [
-		ids.length > 0 && `${casesParam}=${ids.map(encodeURIComponent).join(",")}`,
-		step !== undefined && step > 0 && `${stepParam}=${step + 1}`,
-	].filter(Boolean);
-	return query.length > 0 ? `${path}?${query.join("&")}` : path;
-};
+export const trainingSearch = (ids: readonly string[], index = 0): TrainingSearch => ({
+	cases: ids.length ? ids.join(",") : undefined,
+	step: index > 0 ? index + 1 : undefined,
+});
+
+// Keep commas readable in shared links while preserving the router's escaping.
+export const stringifySearch: SearchSerializer = (search) =>
+	defaultStringifySearch(search).replaceAll("%2C", ",");
 
 /** Every case of the tree with its ancestors, in tree (= catalogue) order. */
-export const flattenTree = (tree: readonly TrainingCube[]): TrainingEntry[] =>
+export const flattenTree = (tree: readonly Cube[]): TrainingEntry[] =>
 	tree.flatMap((cube) =>
 		cube.sets.flatMap((set) =>
 			set.subsets.flatMap((subset) => subset.cases.map((c) => ({ cube, set, subset, case: c }))),
