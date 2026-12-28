@@ -23,9 +23,12 @@ function Group(props: ParentProps<GroupProps>) {
 	const count = createMemo(() => props.ids.filter((id) => props.selected.has(id)).length);
 
 	// Indeterminate is a DOM property, so it must also be set after hydration.
-	createEffect(() => {
-		checkbox.indeterminate = count() > 0 && count() < props.ids.length;
-	});
+	createEffect(
+		() => count() > 0 && count() < props.ids.length,
+		(partial) => {
+			checkbox.indeterminate = partial;
+		},
+	);
 
 	return (
 		<li data-type={props.viewType}>

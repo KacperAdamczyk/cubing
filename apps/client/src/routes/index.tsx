@@ -1,6 +1,6 @@
+import ArrowRight from "@lucide/solid/icons/arrow-right";
+import Dumbbell from "@lucide/solid/icons/dumbbell";
 import { createFileRoute, Link } from "@tanstack/solid-router";
-import ArrowRight from "lucide-solid/icons/arrow-right";
-import Dumbbell from "lucide-solid/icons/dumbbell";
 import { For } from "solid-js";
 import CubeCard from "#lib/components/CubeCard.js";
 import { catalog } from "#lib/data/catalog.js";

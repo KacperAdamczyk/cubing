@@ -1,3 +1,4 @@
+import Menu from "@lucide/solid/icons/menu";
 import {
 	createRootRoute,
 	HeadContent,
@@ -6,9 +7,7 @@ import {
 	Scripts,
 	useRouter,
 } from "@tanstack/solid-router";
-import Menu from "lucide-solid/icons/menu";
-import { onCleanup, onMount, type ParentProps, Suspense } from "solid-js";
-import { HydrationScript } from "solid-js/web";
+import { Loading, onSettled, type ParentProps } from "solid-js";
 import favicon from "#lib/assets/favicon.svg";
 import Breadcrumbs from "#lib/components/Breadcrumbs.js";
 import ThemeToggle from "#lib/components/ThemeToggle.js";
@@ -51,11 +50,10 @@ function Document(props: ParentProps) {
 						'try { if (localStorage.getItem("theme") === "light") document.documentElement.dataset.theme = "light" } catch {}'
 					}
 				</script>
-				<HydrationScript />
+				<HeadContent />
 			</head>
 			<body>
-				<HeadContent />
-				<Suspense>{props.children}</Suspense>
+				<Loading>{props.children}</Loading>
 				<Scripts />
 			</body>
 		</html>
@@ -65,13 +63,11 @@ function Document(props: ParentProps) {
 function AppLayout() {
 	const router = useRouter();
 	let drawer!: HTMLInputElement;
-	onMount(() => {
-		onCleanup(
-			router.subscribe("onBeforeNavigate", () => {
-				drawer.checked = false;
-			}),
-		);
-	});
+	onSettled(() =>
+		router.subscribe("onBeforeNavigate", () => {
+			drawer.checked = false;
+		}),
+	);
 
 	return (
 		<div class="drawer lg:drawer-open">

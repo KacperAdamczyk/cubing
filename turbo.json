@@ -1,9 +1,9 @@
 {
 	"$schema": "https://turborepo.com/schema.json",
-	"globalPassThroughEnv": ["CLOUDFLARE_CF_FETCH_ENABLED", "WRANGLER_SEND_METRICS"],
+	"globalPassThroughEnv": ["CLOUDFLARE_CF_FETCH_ENABLED", "CF_SEND_TELEMETRY"],
 	"tasks": {
 		"build": {
-			"outputs": ["dist/**", ".wrangler/deploy/**"],
+			"outputs": ["dist/**", ".cloudflare/output/**"],
 			"dependsOn": ["^build"]
 		},
 		"dev": {

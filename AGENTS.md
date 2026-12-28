@@ -5,7 +5,7 @@ This file provides guidance to coding agents working in this repository.
 ## Development commands
 
 This Bun workspaces monorepo uses Turborepo. The TanStack Start and SolidJS application
-lives in `apps/client`. Install the pinned Bun version and Node.js 22.19 or newer.
+lives in `apps/client`. Use Node.js 26 from `.nvmrc` and the Bun version in `package.json`.
 
 Run these from the root.
 
@@ -22,10 +22,10 @@ After building the workspace packages, the following commands work from `apps/cl
   The harness sets `PORTLESS_APP_PORT` from `$PORT` in `.claude/launch.json` for direct
   previews on `http://localhost:<port>`.
 - `bun run check` runs `tsc --noEmit`.
-- `bun run build` generates static pages and assets in `dist/client` and the Worker in `dist/server`.
-- `bun run preview` serves the production build through the Cloudflare Vite plugin.
-- `bunx wrangler dev --port 8788` runs the built Worker locally.
-- `bun run deploy --dry-run` verifies packaging. `bun run deploy` publishes to Cloudflare Workers.
+- `bun run build` writes static pages, assets and the Worker to `.cloudflare/output`.
+- `bun run preview` serves the built Worker and assets through the Cloudflare Vite plugin.
+- `bun run deploy --dry-run` verifies the prebuilt package with the Cloudflare CLI.
+  `bun run deploy` publishes it to Cloudflare Workers.
 
 ## Architecture
 
@@ -48,9 +48,10 @@ After building the workspace packages, the following commands work from `apps/cl
   `/$cubeId/$setId/$subsetId/$caseId` are prerendered by crawling links. TanStack
   generates `src/routeTree.gen.ts` on dev or build. Commit it with route changes and
   leave the generated code to the plugin.
-- **`src/lib/components` and `src/lib/layout`** contain Solid components styled with
+- **`src/lib/components` and `src/lib/layout`** contain Solid 2 components styled with
   Tailwind CSS 4 and daisyUI 5. Cube diagrams live in `components/cube`. Use reactive
-  props, signals, memos, `<Show>` and `<For>`. Use typed `Link` destinations and params
+  props, signals, memos, `<Show>` and `<For>`. Use `onSettled` for client setup and
+  `createEffect(compute, apply)` for side effects. Use typed `Link` destinations and params
   for internal navigation. The client declares `#lib/*` subpath imports in `package.json`.
 - **`src/lib/training/selection.ts`** validates and formats trainer URLs. Both `/train`
   and `/train/session` render dynamically on the Worker. Keep selection and position in
@@ -68,7 +69,8 @@ After building the workspace packages, the following commands work from `apps/cl
 ## Deployment
 
 The Worker `cubing` serves https://cubing.admck.com. Configuration lives in
-`apps/client/wrangler.jsonc`. Keep both `dist` and `.wrangler/deploy` in Turbo's build
-outputs so Wrangler finds the generated configuration after a cache hit.
+`apps/client/cloudflare.config.ts`. Keep `dist` for the workspace packages and
+`.cloudflare/output` for the client in Turbo's build outputs so `cf deploy --prebuilt`
+can use cached builds.
 `.github/workflows/deploy.yml` builds and deploys on pushes to `main` using the
 GitHub `production` environment, `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`.

@@ -1,7 +1,8 @@
 # Cubing client
 
 This workspace uses [TanStack Start for Solid](https://tanstack.com/start/latest/docs/framework/solid/overview)
-with TanStack Router, SolidJS, Tailwind CSS and daisyUI. Follow the
+with TanStack Router, SolidJS 2, Tailwind CSS and daisyUI. Start and Router use
+matching 2.0 release candidates for Solid 2 support. Follow the
 [repository setup](../../README.md#getting-started) before running client commands.
 
 ## Routes and data
@@ -38,7 +39,8 @@ Playwright reuses an existing local preview on port 4173 outside CI.
 
 ## Production build
 
-TanStack Start crawls catalog links and writes HTML and assets to `dist/client`.
-The Cloudflare Vite plugin writes the Worker and its generated Wrangler configuration
-to `dist/server`. The redirect in `.wrangler/deploy` tells Wrangler which build to use.
-After building, run `bunx wrangler dev --port 8788` to test that package locally.
+TanStack Start crawls catalog links to prerender static HTML. The Cloudflare Vite
+plugin reads `cloudflare.config.ts` and writes the HTML, client assets, Worker and
+deployment configuration to `.cloudflare/output`. Run `bun run preview` after building
+to test the package locally. The deploy script runs `cf deploy --prebuilt` so it uses
+the same build. Use `bun run deploy --dry-run` to verify it without publishing.

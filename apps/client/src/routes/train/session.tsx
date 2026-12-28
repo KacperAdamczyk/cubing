@@ -1,8 +1,8 @@
+import ArrowLeft from "@lucide/solid/icons/arrow-left";
+import ArrowRight from "@lucide/solid/icons/arrow-right";
+import Check from "@lucide/solid/icons/check";
+import ListChecks from "@lucide/solid/icons/list-checks";
 import { createFileRoute, Link } from "@tanstack/solid-router";
-import ArrowLeft from "lucide-solid/icons/arrow-left";
-import ArrowRight from "lucide-solid/icons/arrow-right";
-import Check from "lucide-solid/icons/check";
-import ListChecks from "lucide-solid/icons/list-checks";
 import { createMemo, Show } from "solid-js";
 import TrainingCard from "#lib/components/training/TrainingCard.js";
 import { catalog } from "#lib/data/catalog.js";

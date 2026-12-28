@@ -10,8 +10,10 @@ export default defineConfig({
 		launchOptions: { executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH },
 	},
 	webServer: {
-		command: "bun run build && bun run preview --host 127.0.0.1 --port 4173 --strictPort",
+		command: "bun run build && vite preview --host 127.0.0.1 --port 4173 --strictPort",
 		url: baseURL,
 		reuseExistingServer: !process.env.CI,
+		// Let Vite release its preview lock so consecutive test runs can start.
+		gracefulShutdown: { signal: "SIGINT", timeout: 5000 },
 	},
 });

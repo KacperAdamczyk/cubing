@@ -1,4 +1,4 @@
-import Eye from "lucide-solid/icons/eye";
+import Eye from "@lucide/solid/icons/eye";
 import { createSignal, Show } from "solid-js";
 import type { TrainingEntry } from "#lib/data/types.js";
 import AlgorithmsList from "../AlgorithmsList";

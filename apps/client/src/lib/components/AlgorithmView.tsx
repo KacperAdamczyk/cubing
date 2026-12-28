@@ -1,4 +1,4 @@
-import Lightbulb from "lucide-solid/icons/lightbulb";
+import Lightbulb from "@lucide/solid/icons/lightbulb";
 import { Show } from "solid-js";
 import type { Algorithm, ViewType } from "#lib/data/types.js";
 import AlgorithmNotation from "./AlgorithmNotation";
@@ -46,10 +46,7 @@ export default function AlgorithmView(props: Props) {
 						</p>
 					</Show>
 					<Show when={props.algorithm.description}>
-						<p
-							class="text-xs text-base-content/45"
-							classList={{ "pl-6": !!props.algorithm.mnemonics }}
-						>
+						<p class={["text-xs text-base-content/45", { "pl-6": !!props.algorithm.mnemonics }]}>
 							{props.algorithm.description}
 						</p>
 					</Show>

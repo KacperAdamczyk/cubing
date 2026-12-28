@@ -1,12 +1,14 @@
-import Moon from "lucide-solid/icons/moon";
-import Sun from "lucide-solid/icons/sun";
-import { createSignal, onMount } from "solid-js";
+import Moon from "@lucide/solid/icons/moon";
+import Sun from "@lucide/solid/icons/sun";
+import { createSignal, onSettled } from "solid-js";
 
 export default function ThemeToggle() {
 	const [isLight, setLight] = createSignal(false);
 
 	// The early script in the document head applies the saved theme before first paint.
-	onMount(() => setLight(document.documentElement.dataset.theme === "light"));
+	onSettled(() => {
+		setLight(document.documentElement.dataset.theme === "light");
+	});
 
 	function changeTheme(light: boolean) {
 		setLight(light);

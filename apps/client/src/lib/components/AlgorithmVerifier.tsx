@@ -1,5 +1,5 @@
-import CircleAlert from "lucide-solid/icons/circle-exclamation-point";
-import ShieldCheck from "lucide-solid/icons/shield-check";
+import CircleAlert from "@lucide/solid/icons/circle-exclamation-point";
+import ShieldCheck from "@lucide/solid/icons/shield-check";
 import { createMemo, Show } from "solid-js";
 import { isAlgorithmCorrect } from "#lib/cube/isAlgorithmCorrect.js";
 import type { ViewType } from "#lib/data/types.js";

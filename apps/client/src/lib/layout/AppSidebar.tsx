@@ -1,6 +1,6 @@
+import Dumbbell from "@lucide/solid/icons/dumbbell";
+import Search from "@lucide/solid/icons/search";
 import { Link } from "@tanstack/solid-router";
-import Dumbbell from "lucide-solid/icons/dumbbell";
-import Search from "lucide-solid/icons/search";
 import { createMemo, createSignal, For } from "solid-js";
 import favicon from "#lib/assets/favicon.svg";
 import { searchCatalog, setSize } from "#lib/data/catalog.js";

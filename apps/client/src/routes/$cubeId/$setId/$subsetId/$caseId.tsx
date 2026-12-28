@@ -1,6 +1,6 @@
+import ArrowLeft from "@lucide/solid/icons/arrow-left";
+import ArrowRight from "@lucide/solid/icons/arrow-right";
 import { createFileRoute, Link } from "@tanstack/solid-router";
-import ArrowLeft from "lucide-solid/icons/arrow-left";
-import ArrowRight from "lucide-solid/icons/arrow-right";
 import { Show } from "solid-js";
 import CaseView from "#lib/components/CaseView.js";
 import CubeView from "#lib/components/cube/CubeView.js";

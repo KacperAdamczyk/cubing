@@ -1,6 +1,6 @@
+import ArrowRight from "@lucide/solid/icons/arrow-right";
 import { Link } from "@tanstack/solid-router";
 import { Color } from "cube";
-import ArrowRight from "lucide-solid/icons/arrow-right";
 import { For } from "solid-js";
 import { cubeSize, setSize } from "#lib/data/catalog.js";
 import { count } from "#lib/data/format.js";

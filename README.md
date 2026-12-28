@@ -5,8 +5,10 @@ selection of cases in the trainer. The app runs at [cubing.admck.com](https://cu
 
 ## Getting started
 
-Install [Bun](https://bun.sh) (the version in `package.json`) and Node.js 22.19 or newer.
-Bun manages the workspaces and reads SQLite. Vite and Wrangler run on Node.js.
+Use Node.js 26 and [Bun](https://bun.sh) 1.5. Run `nvm install` to select the Node
+version in `.nvmrc`. CI reads the same file and uses the Bun version pinned in
+`package.json`. Bun manages the workspaces and reads SQLite. Vite and the
+Cloudflare CLI (`cf`) run on Node.js.
 
 ```sh
 bun install --frozen-lockfile
@@ -20,9 +22,10 @@ their own `<branch>.cubing.localhost` route.
 
 ## Repository layout
 
-- [`apps/client`](./apps/client) is a TanStack Start app with SolidJS, TanStack Router,
-  TypeScript, Tailwind CSS 4 and daisyUI 5. The build prerenders the catalog. Cloudflare
-  Workers renders `/train` and `/train/session` from the selection and step in the URL.
+- [`apps/client`](./apps/client) uses SolidJS 2 with the TanStack Start and Router 2
+  release candidates, TypeScript, Tailwind CSS 4 and daisyUI 5. The build prerenders
+  the catalog. A Cloudflare Worker renders `/train` and `/train/session` from the
+  selection and step in the URL.
 - [`packages/cube`](./packages/cube) simulates moves, draws face grids and checks
   algorithms. See [the cube engine guide](./packages/cube/src/internals.md).
 - [`packages/db`](./packages/db) contains the Drizzle schema, migrations and committed
@@ -57,9 +60,9 @@ Commit the updated database. Restart the dev server to refresh its snapshot, or 
 ## Deployment
 
 Pushes to `main` trigger [the production workflow](./.github/workflows/deploy.yml).
-It builds the app and runs Wrangler with `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`
+It builds the app and runs `cf deploy --prebuilt` with `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`
 from the GitHub `production` environment. Worker settings live in
-[`apps/client/wrangler.jsonc`](./apps/client/wrangler.jsonc).
+[`apps/client/cloudflare.config.ts`](./apps/client/cloudflare.config.ts).
 
 For a manual deployment, run `bun run build` from the root and `bun run deploy` in
 `apps/client`. To inspect the package locally without publishing it, use

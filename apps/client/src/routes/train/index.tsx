@@ -1,5 +1,5 @@
+import Play from "@lucide/solid/icons/play";
 import { createFileRoute, Link } from "@tanstack/solid-router";
-import Play from "lucide-solid/icons/play";
 import { createMemo, Show } from "solid-js";
 import PageHeader from "#lib/components/PageHeader.js";
 import SelectionTree from "#lib/components/training/SelectionTree.js";

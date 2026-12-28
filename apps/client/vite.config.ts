@@ -1,12 +1,15 @@
 import { execFileSync } from "node:child_process";
 import { cloudflare } from "@cloudflare/vite-plugin";
+import solid from "@solidjs/vite-plugin";
 import tailwindcss from "@tailwindcss/vite";
 import { tanstackStart } from "@tanstack/solid-start/plugin/vite";
 import { defineConfig } from "vite";
-import solid from "vite-plugin-solid";
 
 export default defineConfig(({ isPreview }) => ({
 	publicDir: "static",
+	// Discover Solid's web runtime before the first Worker request. A mid-render
+	// dependency optimization would reload the server and lose the router context.
+	environments: { ssr: { optimizeDeps: { include: ["@solidjs/web"] } } },
 	// Only the Vite config runs the Bun SQLite query. Both builds get plain data.
 	define: isPreview
 		? {}

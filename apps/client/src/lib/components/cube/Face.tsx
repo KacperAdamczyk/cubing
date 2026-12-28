@@ -1,5 +1,5 @@
 import { type AdjacentPieces, Color, type FaceGrid } from "cube";
-import { createMemo, Index } from "solid-js";
+import { createMemo, For } from "solid-js";
 
 interface Props {
 	face: FaceGrid<Color>;
@@ -47,14 +47,14 @@ export default function Face(props: Props) {
 					: "grid-cols-cube-flat grid-rows-cube-flat"
 			}`}
 		>
-			<Index each={pieces()}>
+			<For each={pieces()} keyed={false}>
 				{(piece) => (
 					<div
 						class={`rounded ${props.maskedColors.includes(piece().color) ? "bg-cube-blank" : colors[piece().color]}`}
 						style={{ "grid-row-start": piece().row, "grid-column-start": piece().column }}
 					/>
 				)}
-			</Index>
+			</For>
 		</div>
 	);
 }

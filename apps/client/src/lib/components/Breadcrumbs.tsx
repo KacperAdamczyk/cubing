@@ -1,5 +1,5 @@
+import ChevronLeft from "@lucide/solid/icons/chevron-left";
 import { Link, useLocation, useParams } from "@tanstack/solid-router";
-import ChevronLeft from "lucide-solid/icons/chevron-left";
 import { createMemo, For, Show } from "solid-js";
 import favicon from "#lib/assets/favicon.svg";
 import { getBreadcrumbs } from "#lib/data/breadcrumbs.js";

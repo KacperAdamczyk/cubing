@@ -1,4 +1,4 @@
-import Shuffle from "lucide-solid/icons/shuffle";
+import Shuffle from "@lucide/solid/icons/shuffle";
 import AlgorithmNotation from "./AlgorithmNotation";
 
 export default function SetupMoves(props: { setup: string; training?: boolean }) {
