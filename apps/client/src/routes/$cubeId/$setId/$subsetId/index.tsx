@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/solid-router";
+import { createMemo } from "solid-js";
 import CasesList from "#lib/components/CasesList.js";
 import PageHeader from "#lib/components/PageHeader.js";
 import PreviewList from "#lib/components/PreviewList.js";
@@ -6,15 +7,17 @@ import { getSubset } from "#lib/data/catalog.js";
 import { count } from "#lib/data/format.js";
 
 export const Route = createFileRoute("/$cubeId/$setId/$subsetId/")({
-	loader: ({ params }) => getSubset(params),
-	head: ({ loaderData }) => ({
-		meta: [{ title: `${loaderData?.subset.name} · ${loaderData?.set.name} · My Cubing Algs` }],
-	}),
+	loader: ({ params }) => {
+		const { subset, set } = getSubset(params);
+		return `${subset.name} · ${set.name} · My Cubing Algs`;
+	},
+	head: ({ loaderData }) => ({ meta: [{ title: loaderData }] }),
 	component: SubsetPage,
 });
 
 function SubsetPage() {
-	const view = Route.useLoaderData();
+	const params = Route.useParams();
+	const view = createMemo(() => getSubset(params()));
 	return (
 		<div class="flex flex-col gap-8">
 			<PageHeader

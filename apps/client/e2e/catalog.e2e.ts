@@ -4,6 +4,19 @@ test.afterEach(async ({ page }) => {
 	expect(await page.pageErrors()).toEqual([]);
 });
 
+test("catalog HTML renders cases without serializing them again for hydration", async ({
+	request,
+}) => {
+	for (const path of ["/3x3", "/3x3/PLL", "/3x3/PLL/Edges-Only", "/3x3/PLL/Edges-Only/Ua"]) {
+		const response = await request.get(path);
+		expect(response.status(), path).toBe(200);
+		const html = await response.text();
+		expect(html, path).toContain("<article");
+		// This field name identifies serialized case records in the hydration script.
+		expect(html, path).not.toContain("defaultAlgorithmId");
+	}
+});
+
 test("navigates from the cube picker to adjacent cases and back to the subset", async ({
 	page,
 }) => {

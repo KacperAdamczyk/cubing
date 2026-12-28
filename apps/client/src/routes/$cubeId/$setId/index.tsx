@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/solid-router";
+import { createMemo } from "solid-js";
 import CasesList from "#lib/components/CasesList.js";
 import PageHeader from "#lib/components/PageHeader.js";
 import PreviewList from "#lib/components/PreviewList.js";
@@ -7,15 +8,17 @@ import { count } from "#lib/data/format.js";
 import { viewTypeInfo } from "#lib/data/viewTypes.js";
 
 export const Route = createFileRoute("/$cubeId/$setId/")({
-	loader: ({ params }) => getSet(params),
-	head: ({ loaderData }) => ({
-		meta: [{ title: `${loaderData?.set.name} · ${loaderData?.cubeName} · My Cubing Algs` }],
-	}),
+	loader: ({ params }) => {
+		const { set, cubeName } = getSet(params);
+		return `${set.name} · ${cubeName} · My Cubing Algs`;
+	},
+	head: ({ loaderData }) => ({ meta: [{ title: loaderData }] }),
 	component: SetPage,
 });
 
 function SetPage() {
-	const view = Route.useLoaderData();
+	const params = Route.useParams();
+	const view = createMemo(() => getSet(params()));
 	const set = () => view().set;
 	const info = () => viewTypeInfo[set().viewType];
 	return (

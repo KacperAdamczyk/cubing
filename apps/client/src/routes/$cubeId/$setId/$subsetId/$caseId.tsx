@@ -1,16 +1,17 @@
 import ArrowLeft from "@lucide/solid/icons/arrow-left";
 import ArrowRight from "@lucide/solid/icons/arrow-right";
 import { createFileRoute, Link } from "@tanstack/solid-router";
-import { Show } from "solid-js";
+import { createMemo, Show } from "solid-js";
 import CaseView from "#lib/components/CaseView.js";
 import CubeView from "#lib/components/cube/CubeView.js";
 import { getCase } from "#lib/data/catalog.js";
 
 export const Route = createFileRoute("/$cubeId/$setId/$subsetId/$caseId")({
-	loader: ({ params }) => getCase(params),
-	head: ({ loaderData }) => ({
-		meta: [{ title: `${loaderData?.current.name} · ${loaderData?.subsetName} · My Cubing Algs` }],
-	}),
+	loader: ({ params }) => {
+		const { current, subsetName } = getCase(params);
+		return `${current.name} · ${subsetName} · My Cubing Algs`;
+	},
+	head: ({ loaderData }) => ({ meta: [{ title: loaderData }] }),
 	component: CasePage,
 });
 
@@ -18,8 +19,8 @@ const neighborClass =
 	"card card-side card-border group items-center gap-3 border-base-300 bg-base-100 p-3 shadow-sm transition-all duration-150 hover:-translate-y-0.5 hover:shadow-md";
 
 function CasePage() {
-	const view = Route.useLoaderData();
 	const params = Route.useParams();
+	const view = createMemo(() => getCase(params()));
 	return (
 		<div data-type={view().viewType} class="flex flex-col gap-6">
 			<CaseView
