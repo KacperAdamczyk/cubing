@@ -16,7 +16,7 @@ bun run dev
 ```
 
 Run these commands from the repository root so [Turborepo](https://turborepo.com) builds
-the workspace packages first. [Portless](https://github.com/vercel-labs/portless) serves
+the cube engine first. [Portless](https://github.com/vercel-labs/portless) serves
 the app at `https://cubing.localhost` (port `1355` when unprivileged). Git worktrees get
 their own `<branch>.cubing.localhost` route.
 
@@ -29,8 +29,8 @@ their own `<branch>.cubing.localhost` route.
 - [`packages/cube`](./packages/cube) simulates moves, draws face grids and checks
   algorithms. See [the cube engine guide](./packages/cube/src/internals.md).
 - [`packages/db`](./packages/db) contains the Drizzle schema, migrations and committed
-  `db.sqlite`. Vite calls Bun to read the public catalog when development starts or a
-  build runs. The browser and Worker use the same snapshot.
+  `db.sqlite`. Bun loads this private workspace directly from TypeScript when Vite starts
+  or builds the app. The browser and Worker use the same public catalog snapshot.
 
 See [the client guide](./apps/client/README.md) for routes, tests and build outputs.
 
@@ -40,11 +40,11 @@ Run these from the repository root.
 
 | Command | Purpose |
 | --- | --- |
-| `bun run dev` | Start the client and watch the workspace packages |
-| `bun run build` | Build the workspace packages, static pages and Worker |
+| `bun run dev` | Start the client and watch the cube engine |
+| `bun run build` | Build the cube engine, static pages and Worker |
 | `bun run preview` | Preview the production build locally |
 | `bun run test` | Run the cube engine tests and client unit tests |
-| `bun run typecheck` | Build workspace declarations and run TypeScript checks |
+| `bun run typecheck` | Build the cube engine declarations and run TypeScript checks |
 | `bun run lint` | Check formatting, imports and lint rules with Biome |
 | `bun run format` | Format, sort imports and apply safe fixes with Biome |
 

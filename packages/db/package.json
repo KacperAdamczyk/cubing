@@ -1,24 +1,13 @@
 {
 	"name": "db",
+	"private": true,
 	"type": "module",
-	"files": [
-		"dist"
-	],
-	"module": "./dist/index.js",
-	"types": "./dist/index.d.ts",
 	"exports": {
-		".": {
-			"import": {
-				"types": "./dist/index.d.ts",
-				"default": "./dist/index.js"
-			}
-		},
+		".": "./index.ts",
 		"./package.json": "./package.json"
 	},
 	"scripts": {
-		"build": "bunup",
 		"check": "tsc --noEmit",
-		"dev": "bunup --watch",
 		"drizzle": "drizzle-kit",
 		"drizzle:push": "drizzle-kit push",
 		"drizzle:generate": "drizzle-kit generate",
@@ -27,7 +16,6 @@
 	},
 	"devDependencies": {
 		"@types/bun": "1.5.0",
-		"bunup": "0.16.32",
 		"drizzle-kit": "1.0.0-rc.6",
 		"typescript": "7.1.2"
 	},

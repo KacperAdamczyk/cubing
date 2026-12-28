@@ -10,11 +10,11 @@ lives in `apps/client`. Use Node.js 26 from `.nvmrc` and the Bun version in `pac
 Run these from the root.
 
 - `bun install --frozen-lockfile` installs the workspace dependencies.
-- `bun run dev` builds dependencies, starts the client and watches the workspace packages.
+- `bun run dev` builds the cube engine, starts the client and watches the engine for changes.
 - `bun run lint` and `bun run format` run Biome. The root `biome.json` covers the whole repo.
 - `bun run typecheck`, `bun run test` and `bun run build` run workspace tasks in dependency order.
 
-After building the workspace packages, the following commands work from `apps/client`.
+After building the cube engine, the following commands work from `apps/client`.
 
 - `bun run dev` starts Vite through [Portless](https://github.com/vercel-labs/portless) at
   `https://cubing.localhost` (port `1355` when unprivileged). Reuse the server in a worktree
@@ -33,8 +33,9 @@ After building the workspace packages, the following commands work from `apps/cl
   `packages/cube/src/internals.md` for moves, immutable cube transformations,
   `algorithmToFaces`, `getAdjacentPieces` and `isCubeSolved`.
 - **`packages/db`** holds the Drizzle schema, migrations and committed `db.sqlite`.
-  Edit data through SQL or Drizzle Studio and commit the database. Restart the dev server
-  or run the root build to refresh the catalog.
+  Bun loads the private workspace directly from `index.ts`. Edit data through SQL or
+  Drizzle Studio and commit the database. Restart the dev server or run the root build
+  to refresh the catalog.
 - **`apps/client/vite.config.ts`** runs in Node for the Cloudflare Vite plugin. At dev
   startup and build time it invokes Bun to run `src/lib/server/repository.ts`. One Drizzle
   relational query reads the public catalog in cube → set → subset → case → algorithm order.
@@ -69,7 +70,7 @@ After building the workspace packages, the following commands work from `apps/cl
 ## Deployment
 
 The Worker `cubing` serves https://cubing.admck.com. Configuration lives in
-`apps/client/cloudflare.config.ts`. Keep `dist` for the workspace packages and
+`apps/client/cloudflare.config.ts`. Keep `dist` for the cube engine and
 `.cloudflare/output` for the client in Turbo's build outputs so `cf deploy --prebuilt`
 can use cached builds.
 `.github/workflows/deploy.yml` builds and deploys on pushes to `main` using the

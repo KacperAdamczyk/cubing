@@ -21,7 +21,7 @@ matching 2.0 release candidates for Solid 2 support. Follow the
 
 ## Development and testing
 
-Once the workspace packages have been built, run these commands from `apps/client`.
+Once the cube engine has been built, run these commands from `apps/client`.
 
 | Command | Purpose |
 | --- | --- |
