@@ -36,47 +36,41 @@ function TrainingPicker() {
 	const label = () => `${count(selected().size, "case")} selected`;
 
 	return (
-		<div class="flex flex-col gap-8">
-			<PageHeader
-				eyebrow="Practice"
-				title="Algorithm training"
-				description="Tick the cases you want to revise, then go through them one at a time: set up the cube, recall the alg and reveal the solution to check yourself."
-				stats={[label()]}
-			/>
-			<section class="card card-border border-base-300 bg-base-100 shadow-sm">
-				<header class="flex flex-wrap items-center justify-between gap-2 border-b border-base-300 px-4 py-2.5">
-					<h2 class="eyebrow">Cases</h2>
-					<div class="flex gap-1">
-						<button
-							type="button"
-							class="btn btn-ghost btn-xs"
-							disabled={selected().size === order.length}
-							onClick={() => update(order)}
-						>
-							Select all
-						</button>
-						<button
-							type="button"
-							class="btn btn-ghost btn-xs"
-							disabled={selected().size === 0}
-							onClick={() => update([])}
-						>
-							Clear
-						</button>
-					</div>
-				</header>
-				<div class="p-2 sm:p-3">
-					<SelectionTree selected={selected()} onToggle={toggle} />
+		<div class="flex flex-col gap-4 sm:gap-6">
+			<div class="flex flex-wrap items-center justify-between gap-3">
+				<PageHeader
+					title="Algorithm training"
+					description="Choose cases to practice, then reveal each solution to check your moves."
+					stats={[count(order.length, "case")]}
+				/>
+				<div class="flex gap-2">
+					<button
+						type="button"
+						class="btn btn-sm border-base-300 bg-base-100 hover:border-primary"
+						disabled={selected().size === order.length}
+						onClick={() => update(order)}
+					>
+						Select all
+					</button>
+					<button
+						type="button"
+						class="btn btn-ghost btn-sm"
+						disabled={selected().size === 0}
+						onClick={() => update([])}
+					>
+						Clear
+					</button>
 				</div>
-			</section>
-			<div class="sticky bottom-4 z-10 flex items-center justify-between gap-3 rounded-box border border-base-300 bg-base-100/90 p-3 pl-4 shadow-lg backdrop-blur-md">
-				<p class="text-sm font-semibold text-base-content/70" aria-live="polite">
+			</div>
+			<SelectionTree selected={selected()} onToggle={toggle} />
+			<div class="sticky bottom-3 z-10 flex items-center justify-between gap-2 rounded-box border border-base-300 bg-base-100/95 p-3 pl-4 shadow-[0_6px_25px_#08091a26] backdrop-blur-md sm:bottom-5 sm:p-4 sm:pl-6">
+				<p class="text-sm font-medium text-base-content/85 sm:text-base" aria-live="polite">
 					{selected().size ? label() : "Nothing selected yet"}
 				</p>
 				<Show
 					when={selected().size > 0}
 					fallback={
-						<span class="btn btn-disabled" aria-disabled="true">
+						<span class="btn btn-disabled shrink-0 max-sm:px-3" aria-disabled="true">
 							<Play class="size-4" aria-hidden="true" />
 							Start training
 						</span>
@@ -85,7 +79,7 @@ function TrainingPicker() {
 					<Link
 						to="/train/session"
 						search={trainingSearch([...selected()])}
-						class="btn btn-primary"
+						class="btn btn-primary shrink-0 max-sm:px-3"
 					>
 						<Play class="size-4" aria-hidden="true" />
 						Start training

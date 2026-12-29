@@ -15,8 +15,7 @@ export const Route = createFileRoute("/$cubeId/$setId/$subsetId/$caseId")({
 	component: CasePage,
 });
 
-const neighborClass =
-	"card card-side card-border group items-center gap-3 border-base-300 bg-base-100 p-3 shadow-sm transition-all duration-150 hover:-translate-y-0.5 hover:shadow-md";
+const neighborClass = "panel interactive group flex-row items-center gap-4 p-4";
 
 function CasePage() {
 	const params = Route.useParams();
@@ -29,7 +28,7 @@ function CasePage() {
 				subsetName={view().subsetName}
 				large
 			/>
-			<p class="divider my-0 text-xs font-semibold text-base-content/50">
+			<p class="divider my-0 text-sm font-medium text-muted">
 				Case {view().position} of {view().total} in {view().subsetName}
 			</p>
 			<nav aria-label="Neighbouring cases" class="grid gap-3 sm:grid-cols-2">
@@ -40,15 +39,13 @@ function CasePage() {
 							params={{ ...params(), caseId: previous().id }}
 							class={`${neighborClass} pr-4`}
 						>
-							<ArrowLeft class="size-4 shrink-0 text-base-content/40 transition-transform group-hover:-translate-x-0.5" />
+							<ArrowLeft class="size-4 shrink-0 text-muted motion-safe:transition-transform motion-safe:group-hover:-translate-x-0.5" />
 							<div class="size-12 shrink-0">
 								<CubeView algorithm={previous().setup} type={view().viewType} />
 							</div>
 							<div class="min-w-0">
 								<p class="eyebrow">Previous</p>
-								<p class="font-display truncate text-lg font-bold tracking-tight">
-									{previous().name}
-								</p>
+								<p class="truncate text-lg font-semibold tracking-tight">{previous().name}</p>
 							</div>
 						</Link>
 					)}
@@ -62,12 +59,12 @@ function CasePage() {
 						>
 							<div class="min-w-0">
 								<p class="eyebrow">Next</p>
-								<p class="font-display truncate text-lg font-bold tracking-tight">{next().name}</p>
+								<p class="truncate text-lg font-semibold tracking-tight">{next().name}</p>
 							</div>
 							<div class="size-12 shrink-0">
 								<CubeView algorithm={next().setup} type={view().viewType} />
 							</div>
-							<ArrowRight class="size-4 shrink-0 text-base-content/40 transition-transform group-hover:translate-x-0.5" />
+							<ArrowRight class="size-4 shrink-0 text-muted motion-safe:transition-transform motion-safe:group-hover:translate-x-0.5" />
 						</Link>
 					)}
 				</Show>

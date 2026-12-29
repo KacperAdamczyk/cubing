@@ -63,6 +63,65 @@ test("sidebar search persists across navigation and the theme survives reloads",
 	await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
 });
 
+test("the sidebar supports keyboard search and independent subset disclosures", async ({
+	page,
+}) => {
+	await page.goto("/");
+	const sidebar = page.getByRole("complementary");
+	const toggle = page.getByRole("button", { name: "Toggle sidebar" });
+	await toggle.click();
+	await expect(sidebar).toBeHidden();
+	await toggle.click();
+	await expect(sidebar).toBeVisible();
+	await page.keyboard.press("/");
+	await expect(sidebar.getByRole("searchbox")).toBeFocused();
+
+	const edges = sidebar.locator("summary").filter({ hasText: "Edges Only cases" });
+	const ua = sidebar.getByRole("link", { name: "Ua", exact: true });
+	await expect(ua).toBeHidden();
+	await edges.press("Enter");
+	await expect(ua).toBeVisible();
+	await expect(page).toHaveURL("/");
+	await sidebar.getByRole("link", { name: "Edges Only", exact: true }).click();
+	await expect(page).toHaveURL("/3x3/PLL/Edges-Only");
+});
+
+test("the mobile drawer returns focus on Escape and releases the page on resize", async ({
+	page,
+}) => {
+	await page.setViewportSize({ width: 390, height: 844 });
+	await page.goto("/");
+	const open = page.getByRole("button", { name: "Open sidebar" });
+	await open.click();
+	await expect(page.getByRole("dialog", { name: "Navigation" })).toBeFocused();
+	await page.keyboard.press("Escape");
+	await expect(open).toBeFocused();
+	await open.click();
+	await expect(page.getByRole("dialog")).toBeVisible();
+	await page.setViewportSize({ width: 1280, height: 800 });
+	await expect(page.getByRole("dialog")).toHaveCount(0);
+	await page.getByRole("main").getByRole("link", { name: /^PLL/ }).click();
+	await expect(page).toHaveURL("/3x3/PLL");
+});
+
+test("the library, case diagrams and training controls fit narrow screens", async ({ page }) => {
+	await page.setViewportSize({ width: 320, height: 740 });
+	for (const url of [
+		"/",
+		"/3x3",
+		"/3x3/PLL/Edges-Only/Ua",
+		"/train",
+		"/train/session?cases=Ua,Ub",
+	]) {
+		await page.goto(url);
+		await page.evaluate(() => document.fonts.ready);
+		const overflow = await page.evaluate(
+			() => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+		);
+		expect(overflow, url).toBe(0);
+	}
+});
+
 test("mobile drawer closes on navigation and shows the parent link", async ({ page }) => {
 	await page.setViewportSize({ width: 390, height: 844 });
 	await page.goto("/");

@@ -44,18 +44,13 @@ function TrainingSession() {
 
 	return (
 		<div class="flex flex-col gap-6">
-			<header class="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
-				<div class="min-w-0">
-					<p class="mb-1 text-sm font-semibold text-base-content/55">Practice</p>
-					<h1 class="font-display text-3xl font-extrabold tracking-tight sm:text-4xl">
-						Training session
-					</h1>
-				</div>
+			<header class="flex flex-wrap items-center justify-between gap-3">
+				<h1 class="page-title">Training session</h1>
 				<Link
 					to="/train"
 					activeOptions={{ exact: true }}
 					search={pickerSearch()}
-					class="btn btn-ghost btn-sm"
+					class="btn btn-sm border-base-300 bg-base-100 hover:border-primary"
 				>
 					<ListChecks class="size-4" aria-hidden="true" />
 					Edit selection
@@ -65,9 +60,7 @@ function TrainingSession() {
 				when={current()}
 				fallback={
 					<div class="card card-dash items-center gap-4 border-base-300 p-10 text-center">
-						<p class="text-base-content/60">
-							No cases selected — pick the ones you want to revise first.
-						</p>
+						<p class="text-muted">Choose at least one case to start a training session.</p>
 						<Link to="/train" activeOptions={{ exact: true }} class="btn btn-primary">
 							<ListChecks class="size-4" aria-hidden="true" />
 							Pick cases
@@ -94,7 +87,7 @@ function TrainingSession() {
 							activeOptions={{ exact: true }}
 							search={trainingSearch(session().ids, index() - 1)}
 							replace
-							class="btn"
+							class="btn border-base-300 bg-base-100"
 						>
 							<ArrowLeft class="size-4" aria-hidden="true" />
 							Previous
@@ -107,7 +100,7 @@ function TrainingSession() {
 							max={total()}
 							aria-label="Session progress"
 						/>
-						<span class="text-xs font-semibold text-base-content/50 tabular-nums">
+						<span class="text-sm font-medium text-muted tabular-nums">
 							{index() + 1} / {total()}
 						</span>
 					</div>
