@@ -4,7 +4,7 @@ import CasesList from "#lib/components/CasesList.js";
 import PageHeader from "#lib/components/PageHeader.js";
 import PreviewList from "#lib/components/PreviewList.js";
 import { cubeSize, getCube } from "#lib/data/catalog.js";
-import { count } from "#lib/data/format.js";
+import { count, cubeLabel } from "#lib/data/format.js";
 
 export const Route = createFileRoute("/$cubeId/")({
 	loader: ({ params }) => {
@@ -21,8 +21,7 @@ function CubePage() {
 	return (
 		<div class="flex flex-col gap-8">
 			<PageHeader
-				title={cube().name}
-				description="Every algorithm for this cube, grouped by set and subset."
+				title={cubeLabel(cube().name)}
 				stats={[count(cubeSize(cube()), "case"), count(cube().sets.length, "set")]}
 			/>
 			<PreviewList cube={cube()} />

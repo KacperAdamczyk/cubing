@@ -50,7 +50,7 @@ export default function Face(props: Props) {
 			<For each={pieces()} keyed={false}>
 				{(piece) => (
 					<div
-						class={`rounded ${props.maskedColors.includes(piece().color) ? "bg-cube-blank" : colors[piece().color]}`}
+						class={`sticker ${props.maskedColors.includes(piece().color) ? "bg-cube-blank" : colors[piece().color]}`}
 						style={{ "grid-row-start": piece().row, "grid-column-start": piece().column }}
 					/>
 				)}

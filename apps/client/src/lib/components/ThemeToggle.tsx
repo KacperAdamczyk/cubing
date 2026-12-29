@@ -22,15 +22,17 @@ export default function ThemeToggle() {
 	}
 
 	return (
-		<label class="btn btn-circle btn-ghost swap swap-rotate has-focus-visible:outline-2 has-focus-visible:outline-offset-2">
+		<label class="swap rounded-full border border-base-300 bg-base-100 p-1 text-muted has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary">
 			<input
 				type="checkbox"
 				aria-label="Toggle theme"
 				checked={isLight()}
 				onChange={(event) => changeTheme(event.currentTarget.checked)}
 			/>
-			<Sun class="swap-off size-5" />
-			<Moon class="swap-on size-5" />
+			<span class="flex items-center gap-1" aria-hidden="true">
+				<Sun class="size-7 rounded-full p-1.5 transition-colors in-[[data-theme=light]]:bg-primary/15 in-[[data-theme=light]]:text-primary" />
+				<Moon class="size-7 rounded-full p-1.5 transition-colors in-[[data-theme=dark]]:bg-primary/20 in-[[data-theme=dark]]:text-primary" />
+			</span>
 		</label>
 	);
 }

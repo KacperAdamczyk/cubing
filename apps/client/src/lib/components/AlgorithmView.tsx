@@ -17,28 +17,31 @@ export default function AlgorithmView(props: Props) {
 		(!props.slim || props.isMain) && (props.algorithm.mnemonics || props.algorithm.description);
 	return (
 		<div
-			class={`flex flex-col rounded-field border ${
-				props.isMain
-					? "border-(--type-accent)/40 bg-base-200/60 shadow-xs"
-					: "border-base-300 bg-base-200/30"
-			}`}
+			class={["flex flex-col gap-2", { "rounded-field bg-base-200/75 p-3.5 @xl:p-4": !props.slim }]}
 		>
-			<p class="flex flex-wrap items-center justify-center gap-x-2 gap-y-0.5 px-3 py-2.5 text-center">
-				<AlgorithmNotation
-					notation={props.algorithm.rotations}
-					class={
-						props.isMain ? "text-lg font-bold @md:text-xl @2xl:text-2xl" : "text-sm @md:text-base"
-					}
-				/>
+			<div class="flex items-center justify-between gap-2">
+				<div class="flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-1">
+					<Show when={!props.isMain}>
+						<span class="eyebrow">{props.slim ? "Alt" : "Alternative"}</span>
+					</Show>
+					<AlgorithmNotation
+						notation={props.algorithm.rotations}
+						class={
+							props.isMain
+								? "text-base leading-relaxed font-semibold @md:text-lg @2xl:text-xl"
+								: "text-sm leading-relaxed text-base-content/85 @lg:text-base"
+						}
+					/>
+				</div>
 				<AlgorithmVerifier
 					algorithm={props.algorithm.rotations}
 					setup={props.setup}
 					onlyError={props.slim}
 					viewType={props.viewType}
 				/>
-			</p>
+			</div>
 			<Show when={hasNotes()}>
-				<div class="flex flex-col gap-1 border-t border-base-content/10 px-3 py-2 text-left">
+				<div class="flex flex-col gap-1 text-left">
 					<Show when={props.algorithm.mnemonics}>
 						<p class="flex items-start gap-2 text-sm text-base-content/75">
 							<Lightbulb class="mt-0.5 size-4 shrink-0 text-(--type-accent)" />
@@ -46,7 +49,7 @@ export default function AlgorithmView(props: Props) {
 						</p>
 					</Show>
 					<Show when={props.algorithm.description}>
-						<p class={["text-xs text-base-content/45", { "pl-6": !!props.algorithm.mnemonics }]}>
+						<p class={["text-sm text-muted", { "pl-6": !!props.algorithm.mnemonics }]}>
 							{props.algorithm.description}
 						</p>
 					</Show>

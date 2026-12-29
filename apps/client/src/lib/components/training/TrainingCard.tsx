@@ -16,47 +16,47 @@ export default function TrainingCard(props: Props) {
 	const viewType = () => props.entry.set.viewType;
 
 	return (
-		<article
-			data-type={viewType()}
-			class="card card-border @container relative w-full overflow-hidden border-base-300 bg-(--type-tint) shadow-sm"
-		>
-			<span class="absolute inset-y-0 left-0 w-1.5 bg-(--type-accent)" />
-			<div class="flex flex-col gap-5 p-4 pl-6 @md:p-6 @md:pl-8">
-				<header class="flex flex-wrap items-center gap-2">
-					<span class="badge badge-type badge-sm font-bold">{props.entry.set.name}</span>
-					<span class="badge badge-ghost badge-sm font-semibold">{props.entry.subset.name}</span>
-					<span class="ml-auto text-sm font-semibold text-base-content/50 tabular-nums">
-						{props.index + 1} / {props.total}
-					</span>
-				</header>
-				<div class="flex flex-col items-center gap-5 @md:flex-row @md:items-start @md:gap-8">
-					<div class="size-44 shrink-0 @md:size-52 @2xl:size-60">
+		<article data-type={viewType()} class="panel @container">
+			<header class="flex flex-wrap items-center gap-2 border-b border-base-300 p-4 text-sm sm:px-7 sm:py-5">
+				<span class="badge badge-type font-semibold">{props.entry.set.name}</span>
+				<span class="font-medium">{props.entry.subset.name}</span>
+				<span class="ml-auto text-muted tabular-nums">
+					Case {props.index + 1} of {props.total}
+				</span>
+			</header>
+			<div class="flex flex-col items-center gap-6 p-5 @xl:flex-row @xl:gap-8 @xl:p-7 @4xl:gap-12 @4xl:p-10">
+				<div class="grid w-full shrink-0 place-items-center rounded-field bg-radial from-(--type-soft) to-transparent py-2 @xl:w-2/5 @xl:py-8">
+					<div class="diagram size-40 @md:size-44 @2xl:size-52 @4xl:size-60">
 						<CubeView algorithm={props.entry.case.setup} type={viewType()} />
 					</div>
-					<div class="flex w-full min-w-0 flex-1 flex-col gap-4">
-						<SetupMoves setup={props.entry.case.setup} training />
-						<Show
-							when={revealed()}
-							fallback={
-								<div class="card card-dash flex-1 items-center justify-center gap-3 border-base-content/20 px-4 py-8 text-center">
-									<button type="button" class="btn btn-primary" onClick={() => setRevealed(true)}>
-										<Eye class="size-4" aria-hidden="true" />
-										Reveal solution
-									</button>
-									<p class="text-xs text-base-content/55">
-										Set up the case, recall the alg, then check yourself.
-									</p>
-								</div>
-							}
-						>
-							<div class="flex flex-col gap-3">
-								<h2 class="font-display text-center text-2xl font-extrabold tracking-tight @md:text-left @2xl:text-3xl">
-									{props.entry.case.name}
-								</h2>
-								<AlgorithmsList case={props.entry.case} viewType={viewType()} />
+				</div>
+				<div class="flex w-full min-w-0 flex-1 flex-col gap-5">
+					<SetupMoves setup={props.entry.case.setup} training />
+					<Show
+						when={revealed()}
+						fallback={
+							<div class="flex flex-col items-start gap-4 border-t border-base-300 pt-5">
+								<p class="text-sm text-muted sm:text-base">
+									Try solving the case before you check the moves.
+								</p>
+								<button
+									type="button"
+									class="btn btn-primary h-11 w-full @xl:w-auto"
+									onClick={() => setRevealed(true)}
+								>
+									<Eye class="size-4" aria-hidden="true" />
+									Reveal solution
+								</button>
 							</div>
-						</Show>
-					</div>
+						}
+					>
+						<div class="flex flex-col gap-3 border-t border-base-300 pt-4" aria-live="polite">
+							<h2 class="text-2xl font-semibold tracking-tight @2xl:text-3xl">
+								{props.entry.case.name}
+							</h2>
+							<AlgorithmsList case={props.entry.case} viewType={viewType()} />
+						</div>
+					</Show>
 				</div>
 			</div>
 		</article>

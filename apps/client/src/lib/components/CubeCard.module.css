@@ -1,0 +1,178 @@
+.cover {
+	container-type: inline-size;
+	padding: clamp(1.75rem, 10vh - 2.5rem, 3.5rem) clamp(2rem, 3.4vw, 3.5rem);
+	border: 1px solid color-mix(in srgb, var(--color-primary) 19%, var(--color-base-300));
+	background:
+		radial-gradient(ellipse 42% 100% at 79% 57%, #7868ff80, transparent),
+		linear-gradient(
+			112deg,
+			var(--color-base-100) 3%,
+			color-mix(in srgb, var(--color-base-100), #7055ed 14%)
+		);
+}
+
+.title {
+	font-size: clamp(2.2rem, 6cqw, 3.7rem);
+	line-height: 1.08;
+	letter-spacing: -0.04em;
+	font-weight: 650;
+	margin-top: 0.8rem;
+}
+
+.stats {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem clamp(1rem, 2.4cqw, 1.65rem);
+	margin: 1rem 0 1.75rem;
+	color: color-mix(in srgb, var(--color-base-content) 78%, transparent);
+	font-size: 0.95rem;
+}
+
+.stats li {
+	display: flex;
+	align-items: center;
+	gap: 0.45rem;
+}
+
+.stats svg {
+	width: 1.05rem;
+	height: 1.05rem;
+	color: var(--color-primary);
+}
+
+.art {
+	position: absolute;
+	z-index: -1;
+	inset: 0 0 0 50%;
+	display: grid;
+	place-items: center;
+	pointer-events: none;
+}
+
+.art::before {
+	content: "";
+	position: absolute;
+	inset: 0 -25%;
+	z-index: -1;
+	background-image: radial-gradient(circle, var(--color-primary) 1px, transparent 1.2px);
+	background-size: 19px 19px;
+	mask-image: linear-gradient(90deg, transparent, black 44%, black);
+	opacity: 0.22;
+}
+
+.art::after {
+	content: "";
+	position: absolute;
+	z-index: -1;
+	width: 100%;
+	height: 100%;
+	background: repeating-radial-gradient(
+		circle at center,
+		transparent 0 47px,
+		var(--color-primary) 47.5px 48px
+	);
+	mask-image: radial-gradient(circle, transparent 25%, black 47%, transparent 83%);
+	opacity: 0.32;
+}
+
+.art img {
+	position: absolute;
+	height: 96%;
+	width: 90%;
+	object-fit: contain;
+	filter: drop-shadow(0 1.2rem 1rem #0a032560);
+}
+
+.set {
+	padding: 1.2rem clamp(1.1rem, 1.8vw, 1.65rem) 1.45rem;
+	gap: 0.9rem;
+}
+
+.set::before {
+	content: "";
+	position: absolute;
+	z-index: -1;
+	inset: 0;
+	background: radial-gradient(ellipse 62% 65% at 50% 24%, var(--type-soft), transparent);
+}
+
+.diagram {
+	width: clamp(6.5rem, min(10.5vw, 15.5vh), 9.5rem);
+	filter: drop-shadow(0 0.55rem 0.4rem #0c0f2236);
+}
+
+@media (width >= 40rem) and (height < 53rem) {
+	.cover {
+		padding-block: 1.65rem;
+	}
+
+	.stats {
+		margin: 0.8rem 0 1.25rem;
+	}
+
+	.set {
+		padding-block: 1rem;
+		gap: 0.5rem;
+	}
+}
+
+@media (width < 40rem) {
+	.cover {
+		padding: 1.25rem;
+		background:
+			radial-gradient(ellipse 53% 62% at 82% 26%, #7868ff80, transparent),
+			linear-gradient(
+				45deg,
+				var(--color-base-100),
+				color-mix(in srgb, var(--color-base-100), #7055ed 17%)
+			);
+	}
+
+	.title {
+		margin-top: 0.7rem;
+		max-width: 6em;
+		font-size: clamp(1.9rem, 10.8cqw, 2.75rem);
+	}
+
+	.art {
+		inset: 0.6rem 0 46% 54%;
+	}
+
+	.art img {
+		width: 100%;
+		height: 100%;
+	}
+
+	.stats {
+		margin: 1.2rem 0 1rem;
+		font-size: clamp(0.77rem, 4.4cqw, 0.95rem);
+		gap: clamp(0.5rem, 3.8cqw, 1rem);
+	}
+
+	.stats li {
+		gap: 0.25rem;
+	}
+
+	.stats svg {
+		width: 0.85rem;
+		height: 0.85rem;
+	}
+
+	.cover a {
+		width: 100%;
+	}
+
+	.set {
+		padding: 0.8rem 1rem;
+		flex-direction: row;
+	}
+
+	.set::before {
+		background: radial-gradient(ellipse 33% 100% at 12% 40%, var(--type-soft), transparent);
+	}
+
+	.diagram {
+		width: 20%;
+		max-width: 5rem;
+	}
+}

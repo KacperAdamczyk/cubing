@@ -23,7 +23,9 @@ export default function AlgorithmVerifier(props: Props) {
 				aria-label={verdict()}
 				data-tip={verdict()}
 				class={
-					correct() ? "tooltip tooltip-success text-success" : "tooltip tooltip-error text-error"
+					correct()
+						? "tooltip tooltip-left tooltip-success text-success"
+						: "tooltip tooltip-left tooltip-error text-error"
 				}
 			>
 				<Show when={correct()} fallback={<CircleAlert class="size-4" />}>

@@ -11,37 +11,30 @@ interface Props {
 
 export default function PageHeader(props: Props) {
 	return (
-		<header
-			data-type={props.viewType ?? "all"}
-			class="flex flex-wrap items-end justify-between gap-x-6 gap-y-3"
-		>
-			<div class="min-w-0">
-				<Show when={props.eyebrow}>
-					<p class="mb-1 text-sm font-semibold text-base-content/55">{props.eyebrow}</p>
-				</Show>
-				<div class="flex items-center gap-3">
+		<header data-type={props.viewType ?? "all"}>
+			<Show when={props.eyebrow}>
+				<p class="mb-1.5 flex items-center gap-2 text-sm font-medium text-(--type-accent)">
 					<Show when={props.viewType}>
-						<span class="size-3.5 shrink-0 rounded-[4px] bg-(--type-accent)" aria-hidden="true" />
+						<span class="size-2.5 rounded-[3px] bg-current" aria-hidden="true" />
 					</Show>
-					<h1 class="font-display text-3xl font-extrabold tracking-tight sm:text-4xl">
-						{props.title}
-					</h1>
-				</div>
-				<Show when={props.description}>
-					<p class="mt-2 max-w-prose text-sm text-base-content/65 sm:text-base">
-						{props.description}
-					</p>
-				</Show>
+					{props.eyebrow}
+				</p>
+			</Show>
+			<div class="flex flex-wrap items-center gap-x-4 gap-y-2">
+				<h1 class="page-title">{props.title}</h1>
+				<ul class="flex flex-wrap items-center gap-2">
+					<For each={props.stats}>
+						{(stat) => (
+							<li class="badge border-base-300 bg-base-100 text-[0.82rem] font-medium text-muted">
+								{stat}
+							</li>
+						)}
+					</For>
+				</ul>
 			</div>
-			<ul class="flex flex-wrap items-center gap-2">
-				<For each={props.stats}>
-					{(stat) => (
-						<li class="badge badge-sm border-base-300 bg-base-100 font-semibold text-base-content/70 shadow-xs">
-							{stat}
-						</li>
-					)}
-				</For>
-			</ul>
+			<Show when={props.description}>
+				<p class="mt-2 max-w-prose text-sm text-muted sm:text-base">{props.description}</p>
+			</Show>
 		</header>
 	);
 }

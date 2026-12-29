@@ -1,5 +1,6 @@
 import ArrowRight from "@lucide/solid/icons/arrow-right";
 import Dumbbell from "@lucide/solid/icons/dumbbell";
+import Play from "@lucide/solid/icons/play";
 import { createFileRoute, Link } from "@tanstack/solid-router";
 import { For } from "solid-js";
 import CubeCard from "#lib/components/CubeCard.js";
@@ -9,48 +10,28 @@ export const Route = createFileRoute("/")({ component: Home });
 
 function Home() {
 	return (
-		<div class="flex flex-col gap-10">
-			<section class="pt-2 sm:pt-6">
-				<p class="eyebrow mb-2">Personal algorithm sheet</p>
-				<h1 class="font-display text-4xl font-extrabold tracking-tight sm:text-5xl">
-					My Cubing Algs
-				</h1>
-				<p class="mt-3 max-w-xl text-base text-base-content/65">
-					A personal collection of speedcubing algorithms — every case with its setup moves,
-					alternative algs and a built-in correctness check. Pick a cube to start.
-				</p>
-			</section>
-
-			<section class="flex flex-col gap-3">
-				<h2 class="eyebrow">Cubes</h2>
-				<div class="grid gap-4 md:grid-cols-2">
-					<For each={catalog}>{(cube) => <CubeCard cube={cube} />}</For>
+		<div class="flex flex-col gap-5 sm:gap-[clamp(1.25rem,8vh-2.5rem,2rem)]">
+			<For each={catalog}>{(cube) => <CubeCard cube={cube} />}</For>
+			<Link
+				to="/train"
+				class="panel interactive group flex-row items-center gap-4 p-4 sm:px-6 sm:py-5"
+			>
+				<div class="grid size-11 shrink-0 place-items-center rounded-2xl bg-primary/12 text-primary sm:size-13">
+					<Dumbbell class="size-6 sm:size-7" aria-hidden="true" />
 				</div>
-			</section>
-
-			<section class="flex flex-col gap-3">
-				<h2 class="eyebrow">Practice</h2>
-				<Link
-					to="/train"
-					class="card card-side card-border group items-center overflow-hidden border-base-300 bg-base-100 shadow-sm transition-all duration-150 hover:-translate-y-0.5 hover:shadow-lg md:max-w-[calc(50%-0.5rem)]"
-				>
-					<div class="ml-5 flex size-16 shrink-0 items-center justify-center rounded-box bg-primary/10 text-primary sm:ml-6">
-						<Dumbbell class="size-8" aria-hidden="true" />
-					</div>
-					<div class="card-body min-w-0 gap-1.5 p-5 sm:p-6">
-						<h3 class="card-title font-display text-2xl font-extrabold tracking-tight">
-							Algorithm training
-						</h3>
-						<p class="text-sm text-base-content/60">
-							Pick the cases you want to revise and drill them one by one — set up, recall, reveal.
-						</p>
-						<span class="inline-flex items-center gap-1 text-sm font-semibold text-primary">
-							Start training
-							<ArrowRight class="size-4 transition-transform group-hover:translate-x-0.5" />
-						</span>
-					</div>
-				</Link>
-			</section>
+				<div class="min-w-0 flex-1">
+					<h2 class="text-lg leading-tight font-semibold tracking-tight sm:text-[1.4rem]">
+						<span class="sm:hidden">Start training</span>
+						<span class="hidden sm:inline">Practice mode</span>
+					</h2>
+					<p class="mt-1 text-sm text-muted sm:text-[0.96rem]">Choose cases to drill.</p>
+				</div>
+				<ArrowRight class="size-5 shrink-0 text-primary sm:hidden" aria-hidden="true" />
+				<span class="btn hidden h-11 border-primary/25 bg-primary/10 px-5 text-primary group-hover:bg-primary/20 sm:inline-flex">
+					<Play class="size-4" aria-hidden="true" />
+					Start training
+				</span>
+			</Link>
 		</div>
 	);
 }

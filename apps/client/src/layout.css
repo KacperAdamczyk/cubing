@@ -1,12 +1,9 @@
 @import "tailwindcss";
 @import "@fontsource-variable/outfit/index.css";
 @import "@fontsource-variable/jetbrains-mono/index.css";
-@plugin "daisyui";
-
-/* ===== Custom daisyUI themes — "Playful Cube" tuned surfaces ===== */
-/* base-100 is the clean, raised surface (cards/sidebar/navbar);            */
-/* base-200 is the page behind them; base-300 is borders/dividers.         */
-/* --radius-selector 1rem keeps badges (our pills) fully round at any size. */
+@plugin "daisyui" {
+	themes: false;
+}
 
 @plugin "daisyui/theme" {
 	name: "dark";
@@ -14,35 +11,41 @@
 	prefersdark: true;
 	color-scheme: dark;
 
-	--color-base-100: #20202e;
-	--color-base-200: #15151f;
-	--color-base-300: #2f2f42;
-	--color-base-content: #f2f3f8;
-	--color-primary: #ff7a33;
-	--color-primary-content: #1a0a00;
-	--color-secondary: #a78bfa;
-	--color-secondary-content: #1a0033;
-	--color-accent: #1cb35a;
+	--color-base-100: #181a24;
+	--color-base-200: #0e0f16;
+	--color-base-300: #2b2e3b;
+	--color-base-content: #f5f6fc;
+	--color-primary: #b0a1ff;
+	--color-primary-content: #1c133f;
+	--color-secondary: #82aaff;
+	--color-secondary-content: #081939;
+	--color-accent: #50deb1;
 	--color-accent-content: #04140d;
-	--color-neutral: #2a2a3c;
-	--color-neutral-content: #d6d7e3;
-	--color-info: #5b8bff;
+	--color-neutral: #292b39;
+	--color-neutral-content: #e8ebfb;
+	--color-info: #82aaff;
 	--color-info-content: #03102e;
-	--color-success: #34d07a;
+	--color-success: #50deb1;
 	--color-success-content: #04140d;
-	--color-warning: #ffce3a;
+	--color-warning: #ffce52;
 	--color-warning-content: #1a1400;
-	--color-error: #f0556a;
+	--color-error: #ff8191;
 	--color-error-content: #2a0007;
 
 	--radius-selector: 1rem;
-	--radius-field: 0.5rem;
-	--radius-box: 1rem;
+	--radius-field: 0.65rem;
+	--radius-box: 1.15rem;
 	--size-selector: 0.25rem;
 	--size-field: 0.25rem;
 	--border: 1px;
-	--depth: 1;
+	--depth: 0;
 	--noise: 0;
+
+	--muted: #a4a8bd;
+	--sidebar: #13141d;
+	--f2l: #4edcb1;
+	--oll: #ffce57;
+	--pll: #80a9ff;
 }
 
 @plugin "daisyui/theme" {
@@ -50,152 +53,141 @@
 	color-scheme: light;
 
 	--color-base-100: #ffffff;
-	--color-base-200: #f2f4f7;
-	--color-base-300: #e3e7ee;
-	--color-base-content: #1b2230;
-	--color-primary: #ff5900;
+	--color-base-200: #f5f6fb;
+	--color-base-300: #dfe2ed;
+	--color-base-content: #191c2d;
+	--color-primary: #5942c5;
 	--color-primary-content: #ffffff;
-	--color-secondary: #7c3aed;
+	--color-secondary: #335eca;
 	--color-secondary-content: #ffffff;
-	--color-accent: #16a34a;
+	--color-accent: #00785d;
 	--color-accent-content: #ffffff;
-	--color-neutral: #1b2230;
-	--color-neutral-content: #f2f4f7;
-	--color-info: #2f6dff;
+	--color-neutral: #e8eaf3;
+	--color-neutral-content: #272a3b;
+	--color-info: #335eca;
 	--color-info-content: #ffffff;
-	--color-success: #16a34a;
+	--color-success: #00785d;
 	--color-success-content: #ffffff;
-	--color-warning: #e0a200;
+	--color-warning: #f7bb27;
 	--color-warning-content: #1a1400;
-	--color-error: #dc2626;
+	--color-error: #c72b41;
 	--color-error-content: #ffffff;
 
 	--radius-selector: 1rem;
-	--radius-field: 0.5rem;
-	--radius-box: 1rem;
+	--radius-field: 0.65rem;
+	--radius-box: 1.15rem;
 	--size-selector: 0.25rem;
 	--size-field: 0.25rem;
 	--border: 1px;
-	--depth: 1;
+	--depth: 0;
 	--noise: 0;
+
+	--muted: #555d74;
+	--sidebar: #ffffff;
+	--f2l: #00684f;
+	--oll: #925700;
+	--pll: #2857bf;
 }
 
 @theme {
-	/* Display face for headings, names and the brand; body text stays on the
-	 * system stack, notation uses a proper monospace. Both are self-hosted. */
-	--font-display: "Outfit Variable", ui-sans-serif, system-ui, sans-serif;
+	--font-sans: "Outfit Variable", ui-sans-serif, system-ui, sans-serif;
 	--font-mono: "JetBrains Mono Variable", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
-	--color-cube-green: #009b48;
-	--color-cube-red: #b90000;
-	--color-cube-blue: #0045ad;
-	--color-cube-orange: #ff5900;
+	--color-cube-green: #06b96b;
+	--color-cube-red: #ed3747;
+	--color-cube-blue: #2863ee;
+	--color-cube-orange: #ff7016;
 	--color-cube-white: #ffffff;
-	--color-cube-yellow: #ffd500;
-	--color-cube-blank: #808080;
+	--color-cube-yellow: #ffda36;
+	--color-cube-blank: #6b7287;
 	--grid-template-columns-cube: 1fr repeat(3, 5fr) 1fr;
 	--grid-template-columns-cube-flat: 0 repeat(3, 5fr) 0;
 	--grid-template-rows-cube: 1fr repeat(3, 5fr) 1fr;
 	--grid-template-rows-cube-flat: 0 repeat(3, 5fr) 0;
 }
 
-/* ===== Type accent system =====
- * Color-code by algorithm type. A `data-type` attribute on a container sets
- * `--type-accent` (+ content/tint/soft), which descendant utilities consume
- * via `bg-(--type-accent)`, `border-(--type-accent)`, `text-(--type-accent)`,
- * `ring-(--type-accent)`, `bg-(--type-tint)`, etc.
- * Accents are contrast-tuned cousins of the real cube colors so text/borders
- * stay legible on both themes; the cube stickers keep their true colors. */
-
-:root {
-	--color-type-f2l: #16a34a;
-	--color-type-oll: #e0a200;
-	--color-type-pll: #2f6dff;
-	/* strength of the page-background glow (see `app-bg`) */
-	--glow: 7%;
+@theme inline {
+	--color-muted: var(--muted);
+	--color-sidebar: var(--sidebar);
 }
 
-[data-theme="dark"] {
-	--color-type-f2l: #1cb35a;
-	--color-type-oll: #ffce3a;
-	--color-type-pll: #5b8bff;
-	--glow: 13%;
-}
-
-/* `--type-accent` drives bars/dots/rings/tints (no text on them, so it can be
- * bright). `--type-pill` is a separate, AA-safe solid background for the small
- * bold type pills, which DO carry text. */
-
+/* Set colours apply to labels and controls. The diagram stickers always keep
+ * their actual cube colours, including when a theme changes. */
 [data-type="F2L"] {
-	--type-accent: var(--color-type-f2l);
-	--type-accent-content: #ffffff;
-	--type-tint: color-mix(in srgb, var(--color-type-f2l) 7%, var(--color-base-100));
-	--type-soft: color-mix(in srgb, var(--color-type-f2l) 16%, transparent);
-	--type-pill: #15803d;
-	--type-pill-content: #ffffff;
+	--type-accent: var(--f2l);
 }
 
 [data-type="OLL"] {
-	--type-accent: var(--color-type-oll);
-	--type-accent-content: #1a1400;
-	--type-tint: color-mix(in srgb, var(--color-type-oll) 7%, var(--color-base-100));
-	--type-soft: color-mix(in srgb, var(--color-type-oll) 16%, transparent);
-	--type-pill: #e0a200;
-	--type-pill-content: #1a1400;
+	--type-accent: var(--oll);
 }
 
 [data-type="PLL"] {
-	--type-accent: var(--color-type-pll);
-	--type-accent-content: #ffffff;
-	--type-tint: color-mix(in srgb, var(--color-type-pll) 7%, var(--color-base-100));
-	--type-soft: color-mix(in srgb, var(--color-type-pll) 16%, transparent);
-	--type-pill: #2563eb;
-	--type-pill-content: #ffffff;
+	--type-accent: var(--pll);
 }
 
 [data-type="all"] {
-	--type-accent: #8b8ba0;
-	--type-accent-content: #ffffff;
-	--type-tint: var(--color-base-100);
-	--type-soft: color-mix(in srgb, var(--color-base-content) 8%, transparent);
-	--type-pill: #5b5b6e;
-	--type-pill-content: #ffffff;
-	--type-gradient: linear-gradient(135deg, #009b48, #ffd500 52%, #ff5900);
+	--type-accent: var(--color-primary);
 }
 
-/* `badge-type`: a daisyUI badge colour modifier (like `badge-primary`) that takes
- * its colours from the surrounding `data-type` container. */
+[data-type] {
+	--type-tint: color-mix(in srgb, var(--type-accent) 6%, var(--color-base-100));
+	--type-soft: color-mix(in srgb, var(--type-accent) 12%, transparent);
+}
+
 @utility badge-type {
-	--badge-color: var(--type-pill);
-	--badge-fg: var(--type-pill-content);
+	border: 0;
+	background: var(--type-soft);
+	color: var(--type-accent);
 }
 
-/* Shared cube-gradient (logo mark, the "All" chip edge) */
-.cube-gradient {
-	background-image: linear-gradient(135deg, #009b48, #ffd500 52%, #ff5900);
-}
-
-/* ===== Layout helpers ===== */
-
-/* Page background: the flat base-200 canvas with two soft colour glows at the
- * top so the UI has a little depth; they scroll away with the page. */
-@utility app-bg {
-	background-color: var(--color-base-200);
-	background-image:
-		radial-gradient(
-			80rem 36rem at 10% -12%,
-			color-mix(in srgb, var(--color-primary) var(--glow), transparent),
-			transparent 70%
-		),
-		radial-gradient(
-			64rem 32rem at 96% -8%,
-			color-mix(in srgb, var(--color-secondary) var(--glow), transparent),
-			transparent 70%
-		);
-	background-repeat: no-repeat;
-}
-
-/* Small, spaced, uppercase label used for eyebrows and section titles. */
 @utility eyebrow {
-	@apply text-xs font-semibold tracking-[0.14em] text-base-content/50 uppercase;
+	@apply text-[0.7rem] font-semibold tracking-[0.13em] text-muted uppercase;
+}
+
+@utility page-title {
+	@apply text-3xl leading-tight font-semibold tracking-[-0.035em] sm:text-[2.4rem];
+}
+
+@utility panel {
+	@apply card card-border border-base-300 bg-base-100;
+	box-shadow: 0 3px 8px #090b1905;
+}
+
+@utility interactive {
+	@apply motion-safe:transition-[border-color,box-shadow,translate] motion-safe:duration-200 motion-safe:hover:-translate-y-0.5;
+	&:hover {
+		border-color: color-mix(
+			in srgb,
+			var(--type-accent, var(--color-primary)) 55%,
+			var(--color-base-300)
+		);
+		box-shadow: 0 6px 16px #08091712;
+	}
+}
+
+@layer base {
+	html {
+		scroll-padding-top: 7rem;
+		background-color: var(--color-base-200);
+	}
+
+	:focus-visible {
+		outline: 2px solid var(--color-primary);
+		outline-offset: 3px;
+	}
+
+	::selection {
+		background: var(--color-primary);
+		color: var(--color-primary-content);
+	}
+}
+
+@utility diagram {
+	filter: drop-shadow(0 0.25rem 0.25rem #080b1714);
+}
+
+@utility sticker {
+	border-radius: 15%;
+	background-image: linear-gradient(150deg, #ffffff17, transparent 50%, #171a300d);
+	box-shadow: inset 0 0 0 0.6px #10132021;
 }

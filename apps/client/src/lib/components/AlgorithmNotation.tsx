@@ -6,8 +6,8 @@ interface Props {
 }
 
 function tokenClass(token: string) {
-	if (/^[()[\]]+$/.test(token)) return "opacity-40";
-	if (/^[xyz](2'?|'2?)?$/.test(token)) return "opacity-70 italic";
+	if (/^[()[\]]+$/.test(token)) return "text-muted";
+	if (/^[xyz](2'?|'2?)?$/.test(token)) return "italic";
 }
 
 // Keep parenthesized triggers and bracketed moves on one line. The spaces
@@ -15,7 +15,7 @@ function tokenClass(token: string) {
 export default function AlgorithmNotation(props: Props) {
 	const groups = () => props.notation.trim().match(/\([^)]*\)|\[[^\]]*\]|\S+/g);
 	return (
-		<span class={`font-mono ${props.class ?? ""}`}>
+		<span class={`relative cursor-text font-mono select-text ${props.class ?? ""}`}>
 			<For each={groups()}>
 				{(group, index) => (
 					<>
