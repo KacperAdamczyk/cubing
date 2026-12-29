@@ -48,8 +48,9 @@ Run these from the repository root.
 | `bun run lint` | Check formatting, imports and lint rules with Biome |
 | `bun run format` | Format, sort imports and apply safe fixes with Biome |
 
-Pull requests run the tests, lint, type checks and build in
-[`pr.yml`](./.github/workflows/pr.yml). Run the browser tests separately from `apps/client`.
+[PR checks](./.github/workflows/pr.yml) run unit tests, lint, type checks and a production
+build. The Cloudflare CLI verifies the package with a dry run, then Playwright tests the
+same build in Chromium. These checks require no Cloudflare credentials.
 
 ## Editing algorithm data
 

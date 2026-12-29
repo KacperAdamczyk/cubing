@@ -1,3 +1,13 @@
 {
-	"$schema": "https://docs.renovatebot.com/renovate-schema.json"
+	"$schema": "https://docs.renovatebot.com/renovate-schema.json",
+	"packageRules": [
+		{
+			"matchPackageNames": ["@cloudflare/vite-plugin", "cf"],
+			"groupName": "cloudflare"
+		},
+		{
+			"matchPackageNames": ["drizzle-kit", "drizzle-orm"],
+			"groupName": "drizzle"
+		}
+	]
 }

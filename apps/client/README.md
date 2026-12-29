@@ -38,6 +38,8 @@ Once the cube engine has been built, run these commands from `apps/client`.
 Install Chromium once with `bunx playwright install chromium` or set
 `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` to an existing Chromium executable.
 Playwright reuses an existing local preview on port 4173 outside CI.
+To test a completed root build without rebuilding, run `PLAYWRIGHT_PREBUILT=1 bun run test:e2e`.
+PR checks use this mode and always start a fresh preview.
 
 ## Production build
 
