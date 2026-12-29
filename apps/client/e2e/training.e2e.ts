@@ -117,3 +117,17 @@ test.describe("server rendering", () => {
 		await expect(main.getByRole("link", { name: "Pick cases" })).toBeVisible();
 	});
 });
+
+test("a shared session opens on the requested case and survives reload", async ({ page }) => {
+	const url = "/train/session?cases=Ua,Ub&step=2";
+	const main = page.getByRole("main");
+	const reveal = main.getByRole("button", { name: "Reveal solution" });
+	expect((await page.goto(url))?.status()).toBe(200);
+	await expect(page).toHaveTitle("Training 2 of 2 · My Cubing Algs");
+	await reveal.click();
+	await expect(main.getByRole("heading", { name: "Ub", exact: true })).toBeVisible();
+	expect((await page.reload())?.status()).toBe(200);
+	await expect(page).toHaveURL(url);
+	await expect(main.getByRole("progressbar")).toHaveAttribute("value", "2");
+	await expect(reveal).toBeVisible();
+});
