@@ -1,1 +1,0 @@
-export { movesFromString } from "./movesFromString";

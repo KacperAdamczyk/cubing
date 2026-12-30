@@ -1,1 +1,0 @@
-export { getMoveScope } from "./getMoveScope";

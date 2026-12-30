@@ -1,1 +1,0 @@
-export { createStickers } from "./createStickers";

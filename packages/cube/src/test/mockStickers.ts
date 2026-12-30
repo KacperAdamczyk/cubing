@@ -1,4 +1,4 @@
-import type { Stickers } from "@/cube/types/Stickers";
+import type { Stickers } from "../internal/createPiece.js";
 
 export const mockStickers = (stickers: Partial<Stickers>): Stickers => ({
 	U: undefined,
