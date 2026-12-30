@@ -1,0 +1,40 @@
+.set {
+	padding: 1.2rem clamp(1.1rem, 1.8vw, 1.65rem) 1.45rem;
+	gap: 0.9rem;
+}
+
+.set::before {
+	content: "";
+	position: absolute;
+	z-index: -1;
+	inset: 0;
+	background: radial-gradient(ellipse 62% 65% at 50% 24%, var(--type-soft), transparent);
+}
+
+.diagram {
+	width: clamp(6.5rem, min(10.5vw, 15.5vh), 9.5rem);
+	filter: drop-shadow(0 0.55rem 0.4rem #0c0f2236);
+}
+
+@media (width >= 40rem) and (height < 53rem) {
+	.set {
+		padding-block: 1rem;
+		gap: 0.5rem;
+	}
+}
+
+@media (width < 40rem) {
+	.set {
+		padding: 0.8rem 1rem;
+		flex-direction: row;
+	}
+
+	.set::before {
+		background: radial-gradient(ellipse 33% 100% at 12% 40%, var(--type-soft), transparent);
+	}
+
+	.diagram {
+		width: 20%;
+		max-width: 5rem;
+	}
+}

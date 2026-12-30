@@ -1,1 +1,0 @@
-export { toFaceGrids } from "./toFaceGrids";

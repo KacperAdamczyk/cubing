@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/solid-router";
 import { createMemo, For, Show } from "solid-js";
-import { count } from "#lib/data/format.js";
+import { count } from "#lib/data/count.js";
+import { getCaseGroups } from "#lib/data/getCaseGroups.js";
 import type { CubeSet } from "#lib/data/types.js";
 import CaseView from "./CaseView";
 
@@ -10,15 +11,7 @@ interface Props {
 }
 
 export default function CasesList(props: Props) {
-	const groups = createMemo(() =>
-		props.sets.flatMap((set) =>
-			set.subsets
-				.filter(
-					(subset) => subset.cases.length && (!props.subsetId || subset.id === props.subsetId),
-				)
-				.map((subset) => ({ set, subset })),
-		),
-	);
+	const groups = createMemo(() => getCaseGroups(props.sets, props.subsetId));
 	const showSetNames = createMemo(() => new Set(groups().map(({ set }) => set.id)).size > 1);
 
 	return (

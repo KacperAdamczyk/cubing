@@ -27,7 +27,8 @@ their own `<branch>.cubing.localhost` route.
   the catalog. A Cloudflare Worker renders `/train` and `/train/session` from the
   selection and step in the URL.
 - [`packages/cube`](./packages/cube) simulates moves, draws face grids and checks
-  algorithms. See [the cube engine guide](./packages/cube/src/internals.md).
+  F2L, OLL and PLL solutions without runtime dependencies. See
+  [the cube engine guide](./packages/cube/src/internals.md) for notation and API examples.
 - [`packages/db`](./packages/db) contains the Drizzle schema, migrations and committed
   `db.sqlite`. Bun loads this private workspace directly from TypeScript when Vite starts
   or builds the app. The browser and Worker use the same public catalog snapshot.
@@ -43,8 +44,8 @@ Run these from the repository root.
 | `bun run dev` | Start the client and watch the cube engine |
 | `bun run build` | Build the cube engine, static pages and Worker |
 | `bun run preview` | Preview the production build locally |
-| `bun run test` | Run the cube engine tests and client unit tests |
-| `bun run typecheck` | Build the cube engine declarations and run TypeScript checks |
+| `bun run test` | Run the cube engine and client unit tests with Vitest |
+| `bun run typecheck` | Build the cube engine declarations and check TypeScript, including Vitest type assertions |
 | `bun run lint` | Check formatting, imports and lint rules with Biome |
 | `bun run format` | Format, sort imports and apply safe fixes with Biome |
 

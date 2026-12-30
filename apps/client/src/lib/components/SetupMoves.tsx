@@ -1,4 +1,4 @@
-import Shuffle from "@lucide/solid/icons/shuffle";
+import Icon from "#lib/components/Icon.js";
 import AlgorithmNotation from "./AlgorithmNotation";
 
 export default function SetupMoves(props: { setup: string; training?: boolean }) {
@@ -10,7 +10,7 @@ export default function SetupMoves(props: { setup: string; training?: boolean })
 			]}
 		>
 			<span class="eyebrow flex items-center gap-1.5">
-				<Shuffle class="size-3.5" aria-hidden="true" />
+				<Icon name="shuffle" class="size-3.5" />
 				Setup
 			</span>
 			<AlgorithmNotation

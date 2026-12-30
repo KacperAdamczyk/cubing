@@ -36,16 +36,18 @@ After building the cube engine, the following commands work from `apps/client`.
   Bun loads the private workspace directly from `index.ts`. Edit data through SQL or
   Drizzle Studio and commit the database. Restart the dev server or run the root build
   to refresh the catalog.
-- **`apps/client/vite.config.ts`** runs in Node for the Cloudflare Vite plugin. At dev
-  startup and build time it invokes Bun to run `src/lib/server/repository.ts`. One Drizzle
-  relational query reads the public catalog in cube → set → subset → case → algorithm order.
+- **`apps/client/catalogPlugin.ts`** runs `src/lib/server/repository.ts` with Bun for Vite
+  and Vitest. `readCatalog.ts` reads the full tree with one Drizzle query. `getCatalog.ts`
+  prepares the `virtual:catalog` snapshot with diagrams and algorithm verdicts.
   Keep runtime database imports out of browser and Worker modules.
-- **`src/lib/data`** derives the catalog types from that query. `catalog.ts` reads the
-  `__CATALOG__` snapshot, resolves IDs within their parents and supplies navigation and counts.
+- **`src/lib/data`** derives the catalog types from `getCatalog`. Its helpers resolve IDs
+  within their parents and supply navigation, search results and counts.
   The set defines `viewType` (F2L, OLL or PLL). Each case's `defaultAlgorithmId` selects
   its main algorithm.
-- **`src/router.tsx` and `src/routes`** define TanStack Router navigation. The root
-  document and daisyUI drawer live in `__root.tsx`. Catalog pages from `/` down to
+- **`src/router.tsx` and `src/routes`** define TanStack Router navigation. Route files
+  connect loaders and metadata to components in `src/lib/pages`. The root route
+  uses `src/lib/layout/Document.tsx` and `src/lib/layout/AppLayout.tsx` for the
+  document and daisyUI drawer. Catalog pages from `/` down to
   `/$cubeId/$setId/$subsetId/$caseId` are prerendered by crawling links. TanStack
   generates `src/routeTree.gen.ts` on dev or build. Commit it with route changes and
   leave the generated code to the plugin.
@@ -54,18 +56,24 @@ After building the cube engine, the following commands work from `apps/client`.
   props, signals, memos, `<Show>` and `<For>`. Use `onSettled` for client setup and
   `createEffect(compute, apply)` for side effects. Use typed `Link` destinations and params
   for internal navigation. The client declares `#lib/*` subpath imports in `package.json`.
-- **`src/lib/training/selection.ts`** validates and formats trainer URLs. Both `/train`
+- **`src/lib/training`** validates and formats trainer URLs. Both `/train`
   and `/train/session` render dynamically on the Worker. Keep selection and position in
   the search parameters, e.g. `/train/session?cases=Ua,Ub&step=2`. Selection edits
   and step changes replace the current history entry. The current card owns reveal state.
 
 ## Testing
 
-- Client Vitest tests live next to their source in `*.test.ts`. Run `bun run test` in
-  `apps/client` or `bun run test:unit` for watch mode. Vitest runs under Bun to read SQLite.
+- The cube engine and client use Vitest under Bun. Keep each utility in its own
+  `name.ts` beside `name.test.ts`. Import utilities directly and assertions from
+  `vitest`. Run `bun run test` at the root for both suites or inside either workspace
+  for that suite. Run `bun run typecheck` at the root to check `expectTypeOf` assertions.
+- Keep each Solid component in `Name.tsx` beside `Name.test.tsx`. Use `render` from
+  `src/lib/test/render.ts` for server-rendered markup and `renderAt` from
+  `src/lib/test/renderAt.tsx` for routes and links. Cover browser interactions in Playwright.
+- For watch mode, run `bun run test:watch` in `packages/cube` or `bun run test:unit`
+  in `apps/client`.
 - Playwright tests live in `apps/client/e2e`. Run `bunx playwright install chromium`
   once, then `bun run test:e2e` in `apps/client` for production browser and SSR tests.
-- Run `bun test` in `packages/cube` for the engine tests.
 
 ## Deployment
 

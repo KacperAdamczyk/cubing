@@ -1,33 +1,35 @@
-import { algorithmToFaces, Color, Face as CubeFace, getAdjacentPieces } from "cube";
-import { createMemo, Show } from "solid-js";
-import type { ViewType } from "#lib/data/types.js";
-import F2L from "./F2L";
-import Face from "./Face";
+import { Show } from "solid-js";
+import type { Diagram } from "#lib/cube/types.js";
+import styles from "./CubeView.module.css";
+import Stickers from "./Stickers";
 
-interface Props {
-	algorithm: string;
-	type: ViewType;
-}
-
-const ollMask = [Color.B, Color.G, Color.O, Color.R, Color.W];
-
-function LastLayer(props: Props) {
-	const faces = createMemo(() =>
-		algorithmToFaces({ algorithm: props.algorithm, orientation: { U: Color.Y, F: Color.G } }),
-	);
+export default function CubeView(props: { diagram: Diagram }) {
 	return (
-		<Face
-			face={faces().U}
-			adjacentPieces={getAdjacentPieces(faces(), CubeFace.U)}
-			maskedColors={props.type === "OLL" ? ollMask : []}
-		/>
-	);
-}
-
-export default function CubeView(props: Props) {
-	return (
-		<Show when={props.type === "F2L"} fallback={<LastLayer {...props} />}>
-			<F2L algorithm={props.algorithm} />
+		<Show
+			when={props.diagram.sides}
+			fallback={
+				<div class={styles.layer}>
+					<Stickers items={props.diagram.top} />
+				</div>
+			}
+		>
+			{(sides) => (
+				<div class={styles.scene}>
+					<div class={styles.stage}>
+						<div class={styles.cube}>
+							<div class={`${styles.face} ${styles.top}`}>
+								<Stickers items={props.diagram.top} />
+							</div>
+							<div class={`${styles.face} ${styles.front}`}>
+								<Stickers items={sides().front} />
+							</div>
+							<div class={`${styles.face} ${styles.right}`}>
+								<Stickers items={sides().right} />
+							</div>
+						</div>
+					</div>
+				</div>
+			)}
 		</Show>
 	);
 }

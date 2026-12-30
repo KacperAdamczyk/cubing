@@ -1,5 +1,5 @@
 import { createRouter } from "@tanstack/solid-router";
-import { stringifySearch } from "#lib/training/selection.js";
+import { stringifySearch } from "#lib/training/stringifySearch.js";
 import { routeTree } from "./routeTree.gen";
 
 export function getRouter() {

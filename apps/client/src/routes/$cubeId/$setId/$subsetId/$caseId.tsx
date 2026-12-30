@@ -1,10 +1,6 @@
-import ArrowLeft from "@lucide/solid/icons/arrow-left";
-import ArrowRight from "@lucide/solid/icons/arrow-right";
-import { createFileRoute, Link } from "@tanstack/solid-router";
-import { createMemo, Show } from "solid-js";
-import CaseView from "#lib/components/CaseView.js";
-import CubeView from "#lib/components/cube/CubeView.js";
-import { getCase } from "#lib/data/catalog.js";
+import { createFileRoute } from "@tanstack/solid-router";
+import { getCase } from "#lib/data/getCase.js";
+import CasePage from "#lib/pages/CasePage.js";
 
 export const Route = createFileRoute("/$cubeId/$setId/$subsetId/$caseId")({
 	loader: ({ params }) => {
@@ -14,61 +10,3 @@ export const Route = createFileRoute("/$cubeId/$setId/$subsetId/$caseId")({
 	head: ({ loaderData }) => ({ meta: [{ title: loaderData }] }),
 	component: CasePage,
 });
-
-const neighborClass = "panel interactive group flex-row items-center gap-4 p-4";
-
-function CasePage() {
-	const params = Route.useParams();
-	const view = createMemo(() => getCase(params()));
-	return (
-		<div data-type={view().viewType} class="flex flex-col gap-6">
-			<CaseView
-				case={view().current}
-				viewType={view().viewType}
-				subsetName={view().subsetName}
-				large
-			/>
-			<p class="divider my-0 text-sm font-medium text-muted">
-				Case {view().position} of {view().total} in {view().subsetName}
-			</p>
-			<nav aria-label="Neighbouring cases" class="grid gap-3 sm:grid-cols-2">
-				<Show when={view().previous}>
-					{(previous) => (
-						<Link
-							to="/$cubeId/$setId/$subsetId/$caseId"
-							params={{ ...params(), caseId: previous().id }}
-							class={`${neighborClass} pr-4`}
-						>
-							<ArrowLeft class="size-4 shrink-0 text-muted motion-safe:transition-transform motion-safe:group-hover:-translate-x-0.5" />
-							<div class="size-12 shrink-0">
-								<CubeView algorithm={previous().setup} type={view().viewType} />
-							</div>
-							<div class="min-w-0">
-								<p class="eyebrow">Previous</p>
-								<p class="truncate text-lg font-semibold tracking-tight">{previous().name}</p>
-							</div>
-						</Link>
-					)}
-				</Show>
-				<Show when={view().next}>
-					{(next) => (
-						<Link
-							to="/$cubeId/$setId/$subsetId/$caseId"
-							params={{ ...params(), caseId: next().id }}
-							class={`${neighborClass} justify-end pl-4 text-right sm:col-start-2`}
-						>
-							<div class="min-w-0">
-								<p class="eyebrow">Next</p>
-								<p class="truncate text-lg font-semibold tracking-tight">{next().name}</p>
-							</div>
-							<div class="size-12 shrink-0">
-								<CubeView algorithm={next().setup} type={view().viewType} />
-							</div>
-							<ArrowRight class="size-4 shrink-0 text-muted motion-safe:transition-transform motion-safe:group-hover:translate-x-0.5" />
-						</Link>
-					)}
-				</Show>
-			</nav>
-		</div>
-	);
-}

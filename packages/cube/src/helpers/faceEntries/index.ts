@@ -1,1 +1,0 @@
-export { faceEntries } from "./faceEntries";
