@@ -1,6 +1,21 @@
-@import "tailwindcss";
-@import "@fontsource-variable/outfit/index.css";
-@import "@fontsource-variable/jetbrains-mono/index.css";
+@import "tailwindcss" source("./");
+
+/* The catalog and move notation use the Latin subsets of both variable fonts. */
+@font-face {
+	font-family: "Outfit Variable";
+	font-weight: 100 900;
+	font-display: swap;
+	src: url("@fontsource-variable/outfit/files/outfit-latin-wght-normal.woff2") format("woff2");
+}
+
+@font-face {
+	font-family: "JetBrains Mono Variable";
+	font-weight: 100 800;
+	font-display: swap;
+	src: url("@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2")
+		format("woff2");
+}
+
 @plugin "daisyui" {
 	themes: false;
 }
@@ -100,10 +115,6 @@
 	--color-cube-white: #ffffff;
 	--color-cube-yellow: #ffda36;
 	--color-cube-blank: #6b7287;
-	--grid-template-columns-cube: 1fr repeat(3, 5fr) 1fr;
-	--grid-template-columns-cube-flat: 0 repeat(3, 5fr) 0;
-	--grid-template-rows-cube: 1fr repeat(3, 5fr) 1fr;
-	--grid-template-rows-cube-flat: 0 repeat(3, 5fr) 0;
 }
 
 @theme inline {

@@ -12,16 +12,45 @@ matching 2.0 release candidates for Solid 2 support. Follow the
   changes with their generated tree so type checking works on a fresh checkout.
 - `src/routes/__root.tsx` provides the document, theme, drawer and breadcrumbs.
   The catalog starts at `/` and adds a path segment for each cube, set, subset and case.
-- `vite.config.ts` runs `src/lib/server/repository.ts` with Bun. The Vite define
-  `__CATALOG__` supplies the resulting public data to both builds. Catalog loaders
-  validate the full path, return a 404 for an unknown combination and pass only the
-  page title to the router. Components read the snapshot using the route parameters
-  so the prerendered HTML doesn't repeat the case data in the hydration script.
+- Vite and Vitest share `catalogPlugin.ts`. It runs `src/lib/server/repository.ts`
+  with Bun to read SQLite once, put each case's default algorithm first, check
+  solutions and compute diagram stickers. The `virtual:catalog` module supplies
+  the same snapshot to the browser and Worker. Neither needs SQLite or the cube
+  engine at runtime. During development, edits to the compiled engine or the
+  catalog helpers refresh the snapshot. Restart Vite after editing SQLite.
+- Catalog loaders validate the full path, return a 404 for an unknown combination
+  and pass only the page title to the router. Components read the snapshot using
+  the route parameters so the hydration script doesn't repeat the case data.
+  Sidebar search matches names and IDs, so `OLL 21` and `Cross` find the same case.
 - The trainer reads the selection and step from the URL. For example,
   `/train?cases=Ua,Ub` selects two cases and `/train/session?cases=Ua,Ub&step=2`
-  starts on the second one. Both routes render on the Worker for direct visits.
+  starts on the second one. The picker uses catalog order. Shared sessions keep the
+  URL order and ignore duplicate or unknown cases. Both routes render on the Worker
+  for direct visits.
+
+## Assets
+
+`src/lib/assets/favicon.svg` is the logo in the browser tab, sidebar and mobile
+header. With yellow on top and green in front, the right face is orange. After
+editing the SVG, regenerate the home-screen icon from `apps/client` with Inkscape.
+
+```sh
+inkscape src/lib/assets/favicon.svg --export-area=-7:-7:71:71 --export-width=180 \
+  --export-background='#13141d' --export-background-opacity=1 \
+  --export-filename=static/apple-touch-icon.png
+```
+
+`src/lib/assets/icons.svg` holds the Lucide symbols used by the app and their
+license notices. To add an icon, add its 24×24 symbol and include its ID in
+`IconName` in `src/lib/components/Icon.tsx`. Use the shared `Icon` component for
+decorative icons and label the containing control when it has no visible text.
+`src/layout.css` uses the Latin variable fonts from Fontsource.
 
 ## Development and testing
+
+Utilities live in `src/lib` by feature. Import each utility directly from its file.
+For example, `src/lib/training/parseStep.ts` converts a URL step to a session index.
+Run its tests alone with `bun run test src/lib/training/parseStep.test.ts`.
 
 Once the cube engine has been built, run these commands from `apps/client`.
 

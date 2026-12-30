@@ -1,6 +1,6 @@
-import ArrowUpRight from "@lucide/solid/icons/arrow-up-right";
 import { Link } from "@tanstack/solid-router";
 import { type Element, Show } from "solid-js";
+import Icon from "#lib/components/Icon.js";
 import type { Case, ViewType } from "#lib/data/types.js";
 import AlgorithmsList from "./AlgorithmsList";
 import CubeView from "./cube/CubeView";
@@ -39,7 +39,7 @@ export default function CaseView(props: Props) {
 						},
 					]}
 				>
-					<CubeView algorithm={props.case.setup} type={props.viewType} />
+					<CubeView diagram={props.case.diagram} />
 				</div>
 				<Show
 					when={props.large}
@@ -48,9 +48,9 @@ export default function CaseView(props: Props) {
 							<h2 class="text-xl leading-tight font-semibold tracking-tight @lg:text-2xl">
 								{props.children}
 							</h2>
-							<ArrowUpRight
+							<Icon
+								name="arrow-up-right"
 								class="size-5 shrink-0 text-muted transition-colors group-hover:text-(--type-accent)"
-								aria-hidden="true"
 							/>
 						</div>
 					}
@@ -69,7 +69,7 @@ export default function CaseView(props: Props) {
 					</div>
 				</Show>
 				<div class="col-span-full flex min-w-0 flex-col gap-3 @lg:col-span-1">
-					<AlgorithmsList case={props.case} viewType={props.viewType} slim={!props.large} />
+					<AlgorithmsList algorithms={props.case.algorithms} slim={!props.large} />
 					<SetupMoves setup={props.case.setup} />
 				</div>
 			</div>

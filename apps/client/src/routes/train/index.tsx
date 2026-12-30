@@ -1,17 +1,15 @@
-import Play from "@lucide/solid/icons/play";
 import { createFileRoute, Link } from "@tanstack/solid-router";
 import { createMemo, Show } from "solid-js";
+import Icon from "#lib/components/Icon.js";
 import PageHeader from "#lib/components/PageHeader.js";
 import SelectionTree from "#lib/components/training/SelectionTree.js";
-import { catalog } from "#lib/data/catalog.js";
-import { count } from "#lib/data/format.js";
-import {
-	flattenTree,
-	parseCaseIds,
-	toggleIds,
-	trainingSearch,
-	validateTrainingSearch,
-} from "#lib/training/selection.js";
+import { count } from "#lib/data/count.js";
+import { caseIds } from "#lib/training/caseIndex.js";
+import { inCatalogOrder } from "#lib/training/inCatalogOrder.js";
+import { parseCaseIds } from "#lib/training/parseCaseIds.js";
+import { toggleIds } from "#lib/training/toggleIds.js";
+import { trainingSearch } from "#lib/training/trainingSearch.js";
+import { validateTrainingSearch } from "#lib/training/validateTrainingSearch.js";
 
 export const Route = createFileRoute("/train/")({
 	validateSearch: validateTrainingSearch,
@@ -19,20 +17,14 @@ export const Route = createFileRoute("/train/")({
 	component: TrainingPicker,
 });
 
-const order = flattenTree(catalog).map((entry) => entry.case.id);
-
 function TrainingPicker() {
 	const search = Route.useSearch();
 	const navigate = Route.useNavigate();
 	// The URL is the only selection state. Starting a drill always uses catalog order.
-	const selected = createMemo(() => {
-		const ids = new Set(parseCaseIds(search()));
-		return new Set(order.filter((id) => ids.has(id)));
-	});
-	const update = (ids: string[]) =>
+	const selected = createMemo(() => new Set(parseCaseIds(search())));
+	const update = (ids: readonly string[]) =>
 		navigate({ to: "/train", search: trainingSearch(ids), replace: true, resetScroll: false });
-	const toggle = (ids: string[], checked: boolean) =>
-		update(toggleIds(order, selected(), ids, checked));
+	const toggle = (ids: string[], checked: boolean) => update(toggleIds(selected(), ids, checked));
 	const label = () => `${count(selected().size, "case")} selected`;
 
 	return (
@@ -41,14 +33,14 @@ function TrainingPicker() {
 				<PageHeader
 					title="Algorithm training"
 					description="Choose cases to practice, then reveal each solution to check your moves."
-					stats={[count(order.length, "case")]}
+					stats={[count(caseIds.length, "case")]}
 				/>
 				<div class="flex gap-2">
 					<button
 						type="button"
 						class="btn btn-sm border-base-300 bg-base-100 hover:border-primary"
-						disabled={selected().size === order.length}
-						onClick={() => update(order)}
+						disabled={selected().size === caseIds.length}
+						onClick={() => update(caseIds)}
 					>
 						Select all
 					</button>
@@ -71,17 +63,17 @@ function TrainingPicker() {
 					when={selected().size > 0}
 					fallback={
 						<span class="btn btn-disabled shrink-0 max-sm:px-3" aria-disabled="true">
-							<Play class="size-4" aria-hidden="true" />
+							<Icon name="play" class="size-4" />
 							Start training
 						</span>
 					}
 				>
 					<Link
 						to="/train/session"
-						search={trainingSearch([...selected()])}
+						search={trainingSearch(inCatalogOrder(selected()))}
 						class="btn btn-primary shrink-0 max-sm:px-3"
 					>
-						<Play class="size-4" aria-hidden="true" />
+						<Icon name="play" class="size-4" />
 						Start training
 					</Link>
 				</Show>

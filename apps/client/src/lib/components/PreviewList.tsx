@@ -1,58 +1,11 @@
-import { Link, linkOptions } from "@tanstack/solid-router";
+import { Link } from "@tanstack/solid-router";
 import { createMemo, For } from "solid-js";
 import { cubes } from "#lib/assets/cubes.js";
-import { cubeSize, setSize } from "#lib/data/catalog.js";
-import type { Cube, CubeSet } from "#lib/data/types.js";
+import { getPreviews, type PreviewSource } from "#lib/data/getPreviews.js";
 import CubeView from "./cube/CubeView";
 
-type Props = { cube: Cube } | { set: CubeSet };
-
-function previews(props: Props) {
-	if ("cube" in props) {
-		const { cube } = props;
-		const cubeId = cube.id;
-		return [
-			{
-				link: linkOptions({ to: "/$cubeId", params: { cubeId } }),
-				name: "All",
-				size: cubeSize(cube),
-				viewType: "all" as const,
-				algorithm: "",
-			},
-			...cube.sets.map((set) => ({
-				link: linkOptions({ to: "/$cubeId/$setId", params: { cubeId, setId: set.id } }),
-				name: set.name,
-				size: setSize(set),
-				viewType: set.viewType,
-				algorithm: "",
-			})),
-		];
-	}
-	const { set } = props;
-	const params = { cubeId: set.cubeId, setId: set.id };
-	return [
-		{
-			link: linkOptions({ to: "/$cubeId/$setId", params }),
-			name: "All",
-			size: setSize(set),
-			viewType: set.viewType,
-			algorithm: "",
-		},
-		...set.subsets.map((subset) => ({
-			link: linkOptions({
-				to: "/$cubeId/$setId/$subsetId",
-				params: { ...params, subsetId: subset.id },
-			}),
-			name: subset.name,
-			size: subset.cases.length,
-			viewType: set.viewType,
-			algorithm: subset.previewAlgorithm,
-		})),
-	];
-}
-
-export default function PreviewList(props: Props) {
-	const items = createMemo(() => previews(props));
+export default function PreviewList(props: PreviewSource) {
+	const items = createMemo(() => getPreviews(props));
 	const layout = () => {
 		if ("cube" in props) return "grid-cols-4";
 		return items().length > 4 ? "grid-cols-3 @4xl:grid-cols-6" : "grid-cols-2 @xl:grid-cols-4";
@@ -74,8 +27,8 @@ export default function PreviewList(props: Props) {
 							class="card card-border items-center gap-2 rounded-2xl px-1 py-3 @xl:gap-3 @xl:px-2 @xl:py-4"
 						>
 							<div class="size-10 @xl:size-14" aria-hidden="true">
-								{item.algorithm && item.viewType !== "all" ? (
-									<CubeView algorithm={item.algorithm} type={item.viewType} />
+								{item.diagram ? (
+									<CubeView diagram={item.diagram} />
 								) : (
 									<img src={cubes[item.viewType]} alt="" />
 								)}

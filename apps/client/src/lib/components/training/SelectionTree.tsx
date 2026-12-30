@@ -1,7 +1,9 @@
-import ChevronDown from "@lucide/solid/icons/chevron-down";
+import catalog from "virtual:catalog";
 import { createEffect, createMemo, For, type ParentProps, Show } from "solid-js";
-import { catalog } from "#lib/data/catalog.js";
-import type { Case, CubeSet, Subset, ViewType } from "#lib/data/types.js";
+import Icon from "#lib/components/Icon.js";
+import type { Case, ViewType } from "#lib/data/types.js";
+import { setIds } from "#lib/training/setIds.js";
+import { subsetIds } from "#lib/training/subsetIds.js";
 import CubeView from "../cube/CubeView";
 
 interface Selection {
@@ -15,9 +17,6 @@ interface GroupProps extends Selection {
 	viewType?: ViewType;
 	subset?: boolean;
 }
-
-const subsetIds = (subset: Subset) => subset.cases.map((c) => c.id);
-const setIds = (set: CubeSet) => set.subsets.flatMap(subsetIds);
 
 function Group(props: ParentProps<GroupProps>) {
 	let checkbox!: HTMLInputElement;
@@ -65,9 +64,9 @@ function Group(props: ParentProps<GroupProps>) {
 					<span class="ml-auto shrink-0 text-[0.8rem] font-medium text-muted tabular-nums">
 						{count()} / {props.ids.length}
 					</span>
-					<ChevronDown
+					<Icon
+						name="chevron-down"
 						class="size-4 shrink-0 text-muted motion-safe:transition-transform"
-						aria-hidden="true"
 					/>
 				</summary>
 				<ul
@@ -86,7 +85,7 @@ function Group(props: ParentProps<GroupProps>) {
 	);
 }
 
-function CaseOption(props: Selection & { item: Case; viewType: ViewType }) {
+function CaseOption(props: Selection & { item: Case }) {
 	return (
 		<li class="@container">
 			<label
@@ -104,7 +103,7 @@ function CaseOption(props: Selection & { item: Case; viewType: ViewType }) {
 					onChange={(event) => props.onToggle([props.item.id], event.currentTarget.checked)}
 				/>
 				<span class="size-9 shrink-0 @[9rem]:size-7 @[11rem]:size-9" aria-hidden="true">
-					<CubeView algorithm={props.item.setup} type={props.viewType} />
+					<CubeView diagram={props.item.diagram} />
 				</span>
 				{props.item.name}
 			</label>
@@ -125,7 +124,7 @@ export default function SelectionTree(props: Selection) {
 										{(subset) => (
 											<Group {...props} ids={subsetIds(subset)} name={subset.name} subset>
 												<For each={subset.cases}>
-													{(item) => <CaseOption {...props} item={item} viewType={set.viewType} />}
+													{(item) => <CaseOption {...props} item={item} />}
 												</For>
 											</Group>
 										)}

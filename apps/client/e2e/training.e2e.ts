@@ -131,3 +131,22 @@ test("a shared session opens on the requested case and survives reload", async (
 	await expect(main.getByRole("progressbar")).toHaveAttribute("value", "2");
 	await expect(reveal).toBeVisible();
 });
+
+test("the picker uses catalog order while a shared session keeps the supplied order", async ({
+	page,
+}) => {
+	const main = page.getByRole("main");
+	await page.goto("/train?cases=Ub,stale,Ua,Ub");
+	await expect(main.getByRole("link", { name: "Start training" })).toHaveAttribute(
+		"href",
+		"/train/session?cases=Ua,Ub",
+	);
+	await page.goto("/train/session?cases=Ub,stale,Ua,Ub&step=2extra");
+	await expect(page).toHaveTitle("Training 1 of 2 · My Cubing Algs");
+	await main.getByRole("button", { name: "Reveal solution" }).click();
+	await expect(main.getByRole("heading", { name: "Ub", exact: true })).toBeVisible();
+	await expect(main.getByRole("link", { name: "Next" })).toHaveAttribute(
+		"href",
+		"/train/session?cases=Ub,Ua&step=2",
+	);
+});

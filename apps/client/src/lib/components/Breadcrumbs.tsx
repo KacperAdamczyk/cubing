@@ -1,9 +1,9 @@
-import ChevronLeft from "@lucide/solid/icons/chevron-left";
+import catalog from "virtual:catalog";
 import { Link, useLocation, useParams } from "@tanstack/solid-router";
 import { createMemo, For, Show } from "solid-js";
 import favicon from "#lib/assets/favicon.svg";
-import { getBreadcrumbs } from "#lib/data/breadcrumbs.js";
-import { catalog } from "#lib/data/catalog.js";
+import Icon from "#lib/components/Icon.js";
+import { getBreadcrumbs } from "#lib/data/getBreadcrumbs.js";
 
 export default function Breadcrumbs() {
 	const pathname = useLocation({ select: (location) => location.pathname });
@@ -30,7 +30,7 @@ export default function Breadcrumbs() {
 						activeOptions={{ exact: true }}
 						class="flex items-center gap-1 px-1 text-sm font-medium text-muted hover:text-base-content sm:hidden"
 					>
-						<ChevronLeft class="size-4" />
+						<Icon name="chevron-left" class="size-4" />
 						<span class="truncate">{parent().name}</span>
 					</Link>
 				)}

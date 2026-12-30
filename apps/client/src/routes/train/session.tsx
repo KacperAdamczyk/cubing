@@ -1,27 +1,18 @@
-import ArrowLeft from "@lucide/solid/icons/arrow-left";
-import ArrowRight from "@lucide/solid/icons/arrow-right";
-import Check from "@lucide/solid/icons/check";
-import ListChecks from "@lucide/solid/icons/list-checks";
 import { createFileRoute, Link } from "@tanstack/solid-router";
 import { createMemo, Show } from "solid-js";
+import Icon from "#lib/components/Icon.js";
 import TrainingCard from "#lib/components/training/TrainingCard.js";
-import { catalog } from "#lib/data/catalog.js";
-import {
-	flattenTree,
-	parseCaseIds,
-	parseStep,
-	resolveEntries,
-	trainingSearch,
-	validateTrainingSearch,
-} from "#lib/training/selection.js";
-
-const catalogue = flattenTree(catalog);
+import { casesById } from "#lib/training/caseIndex.js";
+import { parseCaseIds } from "#lib/training/parseCaseIds.js";
+import { parseStep } from "#lib/training/parseStep.js";
+import { trainingSearch } from "#lib/training/trainingSearch.js";
+import { validateTrainingSearch } from "#lib/training/validateTrainingSearch.js";
 
 export const Route = createFileRoute("/train/session")({
 	validateSearch: validateTrainingSearch,
 	loaderDeps: ({ search }) => search,
 	loader: ({ deps }) => {
-		const ids = resolveEntries(catalogue, parseCaseIds(deps)).map((entry) => entry.case.id);
+		const ids = parseCaseIds(deps);
 		return { ids, index: parseStep(deps, ids.length) };
 	},
 	head: ({ loaderData }) => {
@@ -37,9 +28,7 @@ function TrainingSession() {
 	const session = Route.useLoaderData();
 	const index = () => session().index;
 	const total = () => session().ids.length;
-	const current = createMemo(() =>
-		catalogue.find((entry) => entry.case.id === session().ids[index()]),
-	);
+	const current = createMemo(() => casesById.get(session().ids[index()]));
 	const pickerSearch = () => trainingSearch(session().ids);
 
 	return (
@@ -52,7 +41,7 @@ function TrainingSession() {
 					search={pickerSearch()}
 					class="btn btn-sm border-base-300 bg-base-100 hover:border-primary"
 				>
-					<ListChecks class="size-4" aria-hidden="true" />
+					<Icon name="list-checks" class="size-4" />
 					Edit selection
 				</Link>
 			</header>
@@ -62,7 +51,7 @@ function TrainingSession() {
 					<div class="card card-dash items-center gap-4 border-base-300 p-10 text-center">
 						<p class="text-muted">Choose at least one case to start a training session.</p>
 						<Link to="/train" activeOptions={{ exact: true }} class="btn btn-primary">
-							<ListChecks class="size-4" aria-hidden="true" />
+							<Icon name="list-checks" class="size-4" />
 							Pick cases
 						</Link>
 					</div>
@@ -77,7 +66,7 @@ function TrainingSession() {
 						when={index() > 0}
 						fallback={
 							<span class="btn btn-disabled" aria-disabled="true">
-								<ArrowLeft class="size-4" aria-hidden="true" />
+								<Icon name="arrow-left" class="size-4" />
 								Previous
 							</span>
 						}
@@ -89,7 +78,7 @@ function TrainingSession() {
 							replace
 							class="btn border-base-300 bg-base-100"
 						>
-							<ArrowLeft class="size-4" aria-hidden="true" />
+							<Icon name="arrow-left" class="size-4" />
 							Previous
 						</Link>
 					</Show>
@@ -115,7 +104,7 @@ function TrainingSession() {
 								class="btn btn-primary"
 							>
 								Next
-								<ArrowRight class="size-4" aria-hidden="true" />
+								<Icon name="arrow-right" class="size-4" />
 							</Link>
 						}
 					>
@@ -127,7 +116,7 @@ function TrainingSession() {
 							class="btn btn-primary"
 						>
 							Finish
-							<Check class="size-4" aria-hidden="true" />
+							<Icon name="check" class="size-4" />
 						</Link>
 					</Show>
 				</nav>

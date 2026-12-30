@@ -3,8 +3,10 @@ import { createMemo } from "solid-js";
 import CasesList from "#lib/components/CasesList.js";
 import PageHeader from "#lib/components/PageHeader.js";
 import PreviewList from "#lib/components/PreviewList.js";
-import { cubeSize, getCube } from "#lib/data/catalog.js";
-import { count, cubeLabel } from "#lib/data/format.js";
+import { count } from "#lib/data/count.js";
+import { cubeLabel } from "#lib/data/cubeLabel.js";
+import { cubeSize } from "#lib/data/cubeSize.js";
+import { getCube } from "#lib/data/getCube.js";
 
 export const Route = createFileRoute("/$cubeId/")({
 	loader: ({ params }) => {

@@ -3,8 +3,8 @@ import { createMemo } from "solid-js";
 import CasesList from "#lib/components/CasesList.js";
 import PageHeader from "#lib/components/PageHeader.js";
 import PreviewList from "#lib/components/PreviewList.js";
-import { getSubset } from "#lib/data/catalog.js";
-import { count } from "#lib/data/format.js";
+import { count } from "#lib/data/count.js";
+import { getSubset } from "#lib/data/getSubset.js";
 
 export const Route = createFileRoute("/$cubeId/$setId/$subsetId/")({
 	loader: ({ params }) => {

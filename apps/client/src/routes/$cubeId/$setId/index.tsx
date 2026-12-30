@@ -3,8 +3,9 @@ import { createMemo } from "solid-js";
 import CasesList from "#lib/components/CasesList.js";
 import PageHeader from "#lib/components/PageHeader.js";
 import PreviewList from "#lib/components/PreviewList.js";
-import { getSet, setSize } from "#lib/data/catalog.js";
-import { count } from "#lib/data/format.js";
+import { count } from "#lib/data/count.js";
+import { getSet } from "#lib/data/getSet.js";
+import { setSize } from "#lib/data/setSize.js";
 import { viewTypeInfo } from "#lib/data/viewTypes.js";
 
 export const Route = createFileRoute("/$cubeId/$setId/")({

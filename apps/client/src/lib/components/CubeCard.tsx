@@ -1,14 +1,12 @@
-import ArrowRight from "@lucide/solid/icons/arrow-right";
-import ArrowUpRight from "@lucide/solid/icons/arrow-up-right";
-import Box from "@lucide/solid/icons/box";
-import Code from "@lucide/solid/icons/code";
-import Grid from "@lucide/solid/icons/grid-2x2";
-import Layers from "@lucide/solid/icons/layers";
 import { Link } from "@tanstack/solid-router";
 import { createMemo, For } from "solid-js";
 import { cubes } from "#lib/assets/cubes.js";
-import { cubeSize, setSize } from "#lib/data/catalog.js";
-import { count, cubeLabel } from "#lib/data/format.js";
+import Icon from "#lib/components/Icon.js";
+import { algorithmCount } from "#lib/data/algorithmCount.js";
+import { count } from "#lib/data/count.js";
+import { cubeEntries } from "#lib/data/cubeEntries.js";
+import { cubeLabel } from "#lib/data/cubeLabel.js";
+import { setSize } from "#lib/data/setSize.js";
 import type { Cube, CubeSet } from "#lib/data/types.js";
 import { viewTypeInfo } from "#lib/data/viewTypes.js";
 import styles from "./CubeCard.module.css";
@@ -33,21 +31,16 @@ function SetCard(props: { set: CubeSet }) {
 					{viewTypeInfo[props.set.viewType].label}
 				</p>
 			</div>
-			<ArrowUpRight
+			<Icon
+				name="arrow-up-right"
 				class="size-5 shrink-0 text-muted transition-colors group-hover:text-(--type-accent) sm:absolute sm:top-5 sm:right-5"
-				aria-hidden="true"
 			/>
 		</Link>
 	);
 }
 
 export default function CubeCard(props: { cube: Cube }) {
-	const algorithms = createMemo(() =>
-		props.cube.sets
-			.flatMap((set) => set.subsets)
-			.flatMap((subset) => subset.cases)
-			.reduce((total, item) => total + item.algorithms.length, 0),
-	);
+	const entries = createMemo(() => cubeEntries(props.cube));
 
 	return (
 		<>
@@ -57,22 +50,22 @@ export default function CubeCard(props: { cube: Cube }) {
 				</div>
 				<div class="flex flex-col items-start">
 					<span class="flex items-center gap-2 text-sm font-medium tracking-wide text-primary">
-						<Box class="size-4" aria-hidden="true" />
+						<Icon name="box" class="size-4" />
 						{cubeLabel(props.cube.name)}
 					</span>
 					<h1 class={styles.title}>Algorithm library</h1>
 					<ul class={styles.stats}>
 						<li>
-							<Layers aria-hidden="true" />
+							<Icon name="layers" />
 							{count(props.cube.sets.length, "set")}
 						</li>
 						<li>
-							<Grid aria-hidden="true" />
-							{count(cubeSize(props.cube), "case")}
+							<Icon name="grid-2x2" />
+							{count(entries().length, "case")}
 						</li>
 						<li>
-							<Code aria-hidden="true" />
-							{count(algorithms(), "algorithm")}
+							<Icon name="code" />
+							{count(algorithmCount(entries()), "algorithm")}
 						</li>
 					</ul>
 					<Link
@@ -81,9 +74,9 @@ export default function CubeCard(props: { cube: Cube }) {
 						class="btn btn-primary group h-11 gap-3 px-5 text-[0.94rem]"
 					>
 						Browse algorithms
-						<ArrowRight
+						<Icon
+							name="arrow-right"
 							class="size-4 motion-safe:transition-transform motion-safe:group-hover:translate-x-0.5"
-							aria-hidden="true"
 						/>
 					</Link>
 				</div>

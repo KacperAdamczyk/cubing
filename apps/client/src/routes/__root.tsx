@@ -1,5 +1,3 @@
-import Menu from "@lucide/solid/icons/menu";
-import PanelLeft from "@lucide/solid/icons/panel-left";
 import {
 	createRootRoute,
 	HeadContent,
@@ -11,6 +9,7 @@ import {
 import { createSignal, Loading, onSettled, type ParentProps } from "solid-js";
 import favicon from "#lib/assets/favicon.svg";
 import Breadcrumbs from "#lib/components/Breadcrumbs.js";
+import Icon from "#lib/components/Icon.js";
 import ThemeToggle from "#lib/components/ThemeToggle.js";
 import AppSidebar from "#lib/layout/AppSidebar.js";
 import stylesheet from "../layout.css?url";
@@ -121,13 +120,13 @@ function AppLayout() {
 						aria-expanded={mobileOpen() ? "true" : "false"}
 						onClick={openSidebar}
 					>
-						<Menu class="size-5" aria-hidden="true" />
+						<Icon name="menu" class="size-5" />
 					</button>
 					<label
 						class="btn btn-square btn-ghost hidden max-lg:[@media(scripting:none)]:inline-flex"
 						for="app-drawer"
 					>
-						<Menu class="size-5" aria-hidden="true" />
+						<Icon name="menu" class="size-5" />
 						<span class="sr-only">Open sidebar</span>
 					</label>
 					<button
@@ -138,7 +137,7 @@ function AppLayout() {
 						aria-expanded={expanded() ? "true" : "false"}
 						onClick={() => setExpanded(!expanded())}
 					>
-						<PanelLeft class="size-[1.15rem]" aria-hidden="true" />
+						<Icon name="panel-left" class="size-[1.15rem]" />
 					</button>
 					<div class="mx-3 hidden h-5 w-px bg-base-300 sm:block" />
 					<div class="min-w-0 flex-1">

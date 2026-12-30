@@ -1,13 +1,10 @@
-import ArrowUpRight from "@lucide/solid/icons/arrow-up-right";
-import Dumbbell from "@lucide/solid/icons/dumbbell";
-import Library from "@lucide/solid/icons/library-big";
-import Search from "@lucide/solid/icons/search";
-import X from "@lucide/solid/icons/x";
 import { Link, useParams } from "@tanstack/solid-router";
 import { createMemo, createSignal, For, onSettled } from "solid-js";
 import favicon from "#lib/assets/favicon.svg";
-import { searchCatalog, setSize } from "#lib/data/catalog.js";
-import { cubeLabel } from "#lib/data/format.js";
+import Icon from "#lib/components/Icon.js";
+import { cubeLabel } from "#lib/data/cubeLabel.js";
+import { searchCatalog } from "#lib/data/searchCatalog.js";
+import { setSize } from "#lib/data/setSize.js";
 import type { CubeSet, Subset } from "#lib/data/types.js";
 
 const exact = { exact: true, includeSearch: false };
@@ -59,11 +56,11 @@ export default function AppSidebar(props: { onClose: () => void }) {
 						aria-label="Close sidebar"
 						onClick={props.onClose}
 					>
-						<X class="size-4" aria-hidden="true" />
+						<Icon name="x" class="size-4" />
 					</button>
 				</div>
 				<label class="input w-full gap-2.5 border-base-300 bg-base-200 px-3 text-muted shadow-none focus-within:outline-primary">
-					<Search class="size-4 shrink-0" aria-hidden="true" />
+					<Icon name="search" class="size-4 shrink-0" />
 					<input
 						ref={search}
 						type="search"
@@ -86,11 +83,11 @@ export default function AppSidebar(props: { onClose: () => void }) {
 						inactiveProps={navInactive}
 						class={navLink}
 					>
-						<Library class="size-[1.15rem]" aria-hidden="true" />
+						<Icon name="library-big" class="size-[1.15rem]" />
 						Library
 					</Link>
 					<Link to="/train" activeProps={navActive} inactiveProps={navInactive} class={navLink}>
-						<Dumbbell class="size-[1.15rem]" aria-hidden="true" />
+						<Icon name="dumbbell" class="size-[1.15rem]" />
 						Training
 					</Link>
 				</nav>
@@ -117,7 +114,7 @@ export default function AppSidebar(props: { onClose: () => void }) {
 								class="eyebrow flex items-center justify-between px-3 py-2 hover:text-base-content"
 							>
 								{cubeLabel(cube.name)}
-								<ArrowUpRight class="size-3.5" aria-hidden="true" />
+								<Icon name="arrow-up-right" class="size-3.5" />
 							</Link>
 							<ul class="menu w-full gap-3 px-0">
 								<For each={cube.sets}>

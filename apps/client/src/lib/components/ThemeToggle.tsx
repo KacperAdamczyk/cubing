@@ -1,6 +1,5 @@
-import Moon from "@lucide/solid/icons/moon";
-import Sun from "@lucide/solid/icons/sun";
 import { createSignal, onSettled } from "solid-js";
+import Icon from "#lib/components/Icon.js";
 
 export default function ThemeToggle() {
 	const [isLight, setLight] = createSignal(false);
@@ -30,8 +29,14 @@ export default function ThemeToggle() {
 				onChange={(event) => changeTheme(event.currentTarget.checked)}
 			/>
 			<span class="flex items-center gap-1" aria-hidden="true">
-				<Sun class="size-7 rounded-full p-1.5 transition-colors in-[[data-theme=light]]:bg-primary/15 in-[[data-theme=light]]:text-primary" />
-				<Moon class="size-7 rounded-full p-1.5 transition-colors in-[[data-theme=dark]]:bg-primary/20 in-[[data-theme=dark]]:text-primary" />
+				<Icon
+					name="sun"
+					class="size-7 rounded-full p-1.5 transition-colors in-[[data-theme=light]]:bg-primary/15 in-[[data-theme=light]]:text-primary"
+				/>
+				<Icon
+					name="moon"
+					class="size-7 rounded-full p-1.5 transition-colors in-[[data-theme=dark]]:bg-primary/20 in-[[data-theme=dark]]:text-primary"
+				/>
 			</span>
 		</label>
 	);

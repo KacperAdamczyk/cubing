@@ -1,37 +1,27 @@
 import { For } from "solid-js";
+import { groupNotation } from "#lib/notation/groupNotation.js";
+import { tokenizeMoves } from "#lib/notation/tokenizeMoves.js";
 
-interface Props {
-	notation: string;
-	class?: string;
+function renderMoves(text: string) {
+	const tokens = tokenizeMoves(text);
+	const moves = tokens.map((token) => {
+		if (/^[()[\]]+$/.test(token)) return <span class="text-muted">{token}</span>;
+		if (/^[xyz](2'?|'2?)?$/.test(token)) return <i>{token}</i>;
+		return token;
+	});
+	return text.startsWith("(") || text.startsWith("[") ? (
+		<span class="whitespace-nowrap">{moves}</span>
+	) : (
+		moves
+	);
 }
 
-function tokenClass(token: string) {
-	if (/^[()[\]]+$/.test(token)) return "text-muted";
-	if (/^[xyz](2'?|'2?)?$/.test(token)) return "italic";
-}
-
-// Keep parenthesized triggers and bracketed moves on one line. The spaces
-// between tokens and groups are real text so the notation can be copied.
-export default function AlgorithmNotation(props: Props) {
-	const groups = () => props.notation.trim().match(/\([^)]*\)|\[[^\]]*\]|\S+/g);
+// Keep triggers together and leave ordinary moves and spaces as copyable text.
+export default function AlgorithmNotation(props: { notation: string; class?: string }) {
+	const groups = () => groupNotation(props.notation);
 	return (
 		<span class={`relative cursor-text font-mono select-text ${props.class ?? ""}`}>
-			<For each={groups()}>
-				{(group, index) => (
-					<>
-						{index() > 0 && " "}
-						<span class="whitespace-nowrap">
-							<For
-								each={group
-									.replace(/([([])\s+|\s+([)\]])/g, "$1$2")
-									.match(/[()[\]]+|[^\s()[\]]+|\s+/g)}
-							>
-								{(token) => (token.trim() ? <span class={tokenClass(token)}>{token}</span> : " ")}
-							</For>
-						</span>
-					</>
-				)}
-			</For>
+			<For each={groups()}>{renderMoves}</For>
 		</span>
 	);
 }

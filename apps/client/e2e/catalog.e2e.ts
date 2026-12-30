@@ -31,9 +31,18 @@ test("navigates from the cube picker to adjacent cases and back to the subset", 
 	await main.getByRole("link", { name: /^Ua / }).click();
 	await expect(page).toHaveTitle("Ua · Edges Only · My Cubing Algs");
 	await expect(main.getByRole("img", { name: "Algorithm is good" })).toHaveCount(2);
+	await expect(main.getByText("(M2 U M) U2 (M' U M2)", { exact: true })).toBeVisible();
+	await expect(
+		main.getByText("y2 (R U R' U R') U' R2 U' (R' U R' U R) [U2]", { exact: true }),
+	).toBeVisible();
 	await expect(main.getByText("Case 1 of 4 in Edges Only")).toBeVisible();
 	await main.getByRole("link", { name: "Next Ub" }).click();
 	await expect(page).toHaveTitle("Ub · Edges Only · My Cubing Algs");
+	await expect(main.getByText("(M2 U' M) U2 (M' U' M2)", { exact: true })).toBeVisible();
+	await expect(main.getByRole("link", { name: "Previous Ua" })).toHaveAttribute(
+		"href",
+		"/3x3/PLL/Edges-Only/Ua",
+	);
 	await expect(main.getByText("Case 2 of 4 in Edges Only")).toBeVisible();
 	await expect(page.getByRole("navigation", { name: "Breadcrumbs" })).toHaveText(/Edges OnlyUb/);
 	await main.getByRole("link", { name: "Edges Only", exact: true }).click();
@@ -49,6 +58,9 @@ test("sidebar search persists across navigation and the theme survives reloads",
 	const search = sidebar.getByRole("searchbox");
 	await search.fill("unknown");
 	await expect(sidebar.getByText(/No algs match/)).toBeVisible();
+	await search.fill("oll 21");
+	await expect(sidebar.getByRole("link", { name: "Cross" })).toBeVisible();
+	await expect(sidebar.getByRole("link", { name: "Bruno" })).toHaveCount(0);
 	await search.fill("bruno");
 	await sidebar.getByRole("link", { name: "Bruno" }).click();
 	await expect(page).toHaveURL("/3x3/OLL/Oriented-Edges/OLL-22");
@@ -128,6 +140,7 @@ test("mobile drawer closes on navigation and shows the parent link", async ({ pa
 	await page.locator('[aria-label="Open sidebar"]').click();
 	await page.getByRole("complementary").getByRole("link", { name: "F2L 6 FR" }).click();
 	await expect(page).toHaveURL("/3x3/F2L/Disconnected-Pairs/F2L-6-FR");
+	await expect(page.getByRole("img", { name: "Algorithm is good" })).toBeVisible();
 	await expect(page.locator("#app-drawer")).not.toBeChecked();
 	await page.getByRole("banner").getByRole("link", { name: "Disconnected Pairs" }).click();
 	await expect(page).toHaveURL("/3x3/F2L/Disconnected-Pairs");
