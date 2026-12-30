@@ -6,3 +6,6 @@ node_modules/
 
 # Superpowers brainstorming companion
 .superpowers/
+
+# Local image generation drafts
+/generated_images/exec-*.png

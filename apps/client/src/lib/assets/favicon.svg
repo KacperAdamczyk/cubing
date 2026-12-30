@@ -14,5 +14,5 @@
   </defs>
   <use href="#face" fill="#ffcc47" transform="matrix(1 .5 -1 .5 32 1)"/>
   <use href="#face" fill="#22cea0" transform="matrix(1 .5 0 1.08 3 17)"/>
-  <use href="#face" fill="#618cff" transform="matrix(1 -.5 0 1.08 33 31)"/>
+  <use href="#face" fill="#ff7016" transform="matrix(1 -.5 0 1.08 33 31)"/>
 </svg>
