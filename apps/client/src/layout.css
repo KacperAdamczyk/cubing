@@ -1,4 +1,6 @@
 @import "tailwindcss" source("./");
+@source not "./**/*.test.*";
+@source not "./lib/test";
 
 /* The catalog and move notation use the Latin subsets of both variable fonts. */
 @font-face {

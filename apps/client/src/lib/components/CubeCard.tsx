@@ -1,43 +1,14 @@
 import { Link } from "@tanstack/solid-router";
 import { createMemo, For } from "solid-js";
 import { cubes } from "#lib/assets/cubes.js";
-import Icon from "#lib/components/Icon.js";
 import { algorithmCount } from "#lib/data/algorithmCount.js";
 import { count } from "#lib/data/count.js";
 import { cubeEntries } from "#lib/data/cubeEntries.js";
 import { cubeLabel } from "#lib/data/cubeLabel.js";
-import { setSize } from "#lib/data/setSize.js";
-import type { Cube, CubeSet } from "#lib/data/types.js";
-import { viewTypeInfo } from "#lib/data/viewTypes.js";
+import type { Cube } from "#lib/data/types.js";
 import styles from "./CubeCard.module.css";
-
-function SetCard(props: { set: CubeSet }) {
-	return (
-		<Link
-			to="/$cubeId/$setId"
-			params={{ cubeId: props.set.cubeId, setId: props.set.id }}
-			data-type={props.set.viewType}
-			class={`panel interactive group isolate items-center overflow-hidden ${styles.set}`}
-		>
-			<img src={cubes[props.set.viewType]} width="384" height="384" alt="" class={styles.diagram} />
-			<div class="min-w-0 flex-1 sm:w-full">
-				<div class="flex flex-wrap items-center gap-2.5">
-					<h3 class="text-2xl font-semibold tracking-tight sm:text-[1.65rem]">{props.set.name}</h3>
-					<span class="badge badge-sm badge-type font-medium">
-						{count(setSize(props.set), "case")}
-					</span>
-				</div>
-				<p class="mt-0.5 text-sm text-muted sm:text-[0.94rem]">
-					{viewTypeInfo[props.set.viewType].label}
-				</p>
-			</div>
-			<Icon
-				name="arrow-up-right"
-				class="size-5 shrink-0 text-muted transition-colors group-hover:text-(--type-accent) sm:absolute sm:top-5 sm:right-5"
-			/>
-		</Link>
-	);
-}
+import Icon from "./Icon";
+import SetCard from "./SetCard";
 
 export default function CubeCard(props: { cube: Cube }) {
 	const entries = createMemo(() => cubeEntries(props.cube));

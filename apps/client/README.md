@@ -10,7 +10,9 @@ matching 2.0 release candidates for Solid 2 support. Follow the
 - `src/router.tsx` creates a router for each request. TanStack generates
   `src/routeTree.gen.ts` from `src/routes` during development and builds. Commit route
   changes with their generated tree so type checking works on a fresh checkout.
-- `src/routes/__root.tsx` provides the document, theme, drawer and breadcrumbs.
+- Route files connect loaders, search parameters and metadata to components in
+  `src/lib/pages`. The root route uses `Document` and `AppLayout` in `src/lib/layout`
+  for the document, theme, drawer and breadcrumbs.
   The catalog starts at `/` and adds a path segment for each cube, set, subset and case.
 - Vite and Vitest share `catalogPlugin.ts`. It runs `src/lib/server/repository.ts`
   with Bun to read SQLite once, put each case's default algorithm first, check
@@ -48,9 +50,16 @@ decorative icons and label the containing control when it has no visible text.
 
 ## Development and testing
 
-Utilities live in `src/lib` by feature. Import each utility directly from its file.
-For example, `src/lib/training/parseStep.ts` converts a URL step to a session index.
-Run its tests alone with `bun run test src/lib/training/parseStep.test.ts`.
+Utilities and components live in `src/lib` by feature. Import each directly from
+its file. Place utility tests in `name.test.ts` and component tests in
+`Name.test.tsx` beside their source. To run one suite from `apps/client`, use
+`bun run test src/lib/training/parseStep.test.ts` or
+`bun run test src/lib/components/CaseView.test.tsx`.
+
+Component tests use Solid's server renderer and Bun's HTMLRewriter. Use
+`render(() => <Component />)` for a standalone component. Use
+`renderAt(url, () => <Component />)` for links or route data and `renderAt(url)`
+for the full page with its layout. Playwright checks interactions after hydration.
 
 Once the cube engine has been built, run these commands from `apps/client`.
 

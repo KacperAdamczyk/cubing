@@ -31,6 +31,26 @@ test("the picker keeps individual and group controls in sync with the URL", asyn
 	await expect(main.getByRole("link", { name: "Start training" })).toHaveCount(0);
 });
 
+test("deselecting a subset keeps cases in other subsets selected", async ({ page }) => {
+	const main = page.getByRole("main");
+	const checkbox = (name: string) => main.getByRole("checkbox", { name, exact: true });
+	await page.goto("/train?cases=Ua,Ub,H,Z,Aa");
+
+	const edges = checkbox("Select all Edges Only");
+	await expect(edges).toBeChecked();
+	await expect(checkbox("Select all PLL")).toBeChecked({ indeterminate: true });
+	await edges.uncheck();
+	await expect(page).toHaveURL("/train?cases=Aa");
+	await expect(checkbox("Ua")).not.toBeChecked();
+	await expect(checkbox("Aa")).toBeChecked();
+	await expect(main.getByText("1 case selected")).toBeVisible();
+
+	await checkbox("Aa").uncheck();
+	await expect(page).toHaveURL("/train");
+	await expect(checkbox("Select all PLL")).not.toBeChecked();
+	await expect(checkbox("Select all PLL")).toHaveJSProperty("indeterminate", false);
+});
+
 test("the session resets the solution between steps and keeps the selected cases", async ({
 	page,
 }) => {

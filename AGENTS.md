@@ -44,8 +44,10 @@ After building the cube engine, the following commands work from `apps/client`.
   within their parents and supply navigation, search results and counts.
   The set defines `viewType` (F2L, OLL or PLL). Each case's `defaultAlgorithmId` selects
   its main algorithm.
-- **`src/router.tsx` and `src/routes`** define TanStack Router navigation. The root
-  document and daisyUI drawer live in `__root.tsx`. Catalog pages from `/` down to
+- **`src/router.tsx` and `src/routes`** define TanStack Router navigation. Route files
+  connect loaders and metadata to components in `src/lib/pages`. The root route
+  uses `src/lib/layout/Document.tsx` and `src/lib/layout/AppLayout.tsx` for the
+  document and daisyUI drawer. Catalog pages from `/` down to
   `/$cubeId/$setId/$subsetId/$caseId` are prerendered by crawling links. TanStack
   generates `src/routeTree.gen.ts` on dev or build. Commit it with route changes and
   leave the generated code to the plugin.
@@ -65,6 +67,9 @@ After building the cube engine, the following commands work from `apps/client`.
   `name.ts` beside `name.test.ts`. Import utilities directly and assertions from
   `vitest`. Run `bun run test` at the root for both suites or inside either workspace
   for that suite. Run `bun run typecheck` at the root to check `expectTypeOf` assertions.
+- Keep each Solid component in `Name.tsx` beside `Name.test.tsx`. Use `render` from
+  `src/lib/test/render.ts` for server-rendered markup and `renderAt` from
+  `src/lib/test/renderAt.tsx` for routes and links. Cover browser interactions in Playwright.
 - For watch mode, run `bun run test:watch` in `packages/cube` or `bun run test:unit`
   in `apps/client`.
 - Playwright tests live in `apps/client/e2e`. Run `bunx playwright install chromium`

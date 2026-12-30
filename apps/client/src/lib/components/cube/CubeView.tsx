@@ -1,24 +1,7 @@
-import { For, Show } from "solid-js";
-import type { Diagram, Sticker } from "#lib/cube/types.js";
+import { Show } from "solid-js";
+import type { Diagram } from "#lib/cube/types.js";
 import styles from "./CubeView.module.css";
-
-const colors: Record<Sticker, string> = {
-	G: "bg-cube-green",
-	R: "bg-cube-red",
-	B: "bg-cube-blue",
-	O: "bg-cube-orange",
-	Y: "bg-cube-yellow",
-	W: "bg-cube-white",
-	"-": "bg-cube-blank",
-};
-
-function Stickers(props: { items: Sticker[] }) {
-	return (
-		<For each={props.items} keyed={false}>
-			{(color) => <div class={`sticker ${colors[color()]}`} />}
-		</For>
-	);
-}
+import Stickers from "./Stickers";
 
 export default function CubeView(props: { diagram: Diagram }) {
 	return (

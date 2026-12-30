@@ -1,13 +1,12 @@
-import { Link, useParams } from "@tanstack/solid-router";
+import { Link } from "@tanstack/solid-router";
 import { createMemo, createSignal, For, onSettled } from "solid-js";
 import favicon from "#lib/assets/favicon.svg";
 import Icon from "#lib/components/Icon.js";
 import { cubeLabel } from "#lib/data/cubeLabel.js";
 import { searchCatalog } from "#lib/data/searchCatalog.js";
-import { setSize } from "#lib/data/setSize.js";
-import type { CubeSet, Subset } from "#lib/data/types.js";
+import { exactMatch } from "./exactMatch.js";
+import SetMenu from "./SetMenu";
 
-const exact = { exact: true, includeSearch: false };
 const navLink = "flex items-center gap-3 rounded-field px-3 py-2.5 text-[0.96rem] font-medium";
 const navActive = { class: "bg-primary/12 text-primary" };
 const navInactive = {
@@ -46,7 +45,7 @@ export default function AppSidebar(props: { onClose: () => void }) {
 		<aside class="flex h-dvh w-68 max-w-[88vw] flex-col border-r border-base-300 bg-sidebar xl:w-72">
 			<div class="px-5">
 				<div class="flex h-19 items-center justify-between">
-					<Link to="/" activeOptions={exact} class="flex items-center gap-3 px-1">
+					<Link to="/" activeOptions={exactMatch} class="flex items-center gap-3 px-1">
 						<img src={favicon} alt="" class="size-8" />
 						<span class="text-xl font-semibold tracking-tight">My Cubing Algs</span>
 					</Link>
@@ -78,7 +77,7 @@ export default function AppSidebar(props: { onClose: () => void }) {
 				<nav aria-label="Main" class="mt-5 flex flex-col gap-1 border-b border-base-300 pb-5">
 					<Link
 						to="/"
-						activeOptions={exact}
+						activeOptions={exactMatch}
 						activeProps={navActive}
 						inactiveProps={navInactive}
 						class={navLink}
@@ -109,7 +108,7 @@ export default function AppSidebar(props: { onClose: () => void }) {
 							<Link
 								to="/$cubeId"
 								params={{ cubeId: cube.id }}
-								activeOptions={exact}
+								activeOptions={exactMatch}
 								activeProps={{ class: "text-primary" }}
 								class="eyebrow flex items-center justify-between px-3 py-2 hover:text-base-content"
 							>
@@ -126,81 +125,5 @@ export default function AppSidebar(props: { onClose: () => void }) {
 				</For>
 			</nav>
 		</aside>
-	);
-}
-
-function SetMenu(props: { set: CubeSet; searching: boolean }) {
-	return (
-		<li
-			data-type={props.set.viewType}
-			class="[--menu-active-bg:var(--type-soft)] [--menu-active-fg:var(--type-accent)]"
-		>
-			<Link
-				to="/$cubeId/$setId"
-				params={{ cubeId: props.set.cubeId, setId: props.set.id }}
-				activeOptions={exact}
-				class="gap-3 py-2 text-base font-semibold"
-			>
-				<span class="size-2.5 rounded-[3px] bg-(--type-accent)" />
-				{props.set.name}
-				<span class="badge badge-sm min-w-6 border-0 bg-base-content/6 font-medium text-muted">
-					{setSize(props.set)}
-				</span>
-			</Link>
-			<ul>
-				<For each={props.set.subsets}>
-					{(subset) => (
-						<SubsetMenu cubeId={props.set.cubeId} subset={subset} searching={props.searching} />
-					)}
-				</For>
-			</ul>
-		</li>
-	);
-}
-
-function SubsetMenu(props: { cubeId: string; subset: Subset; searching: boolean }) {
-	const route = useParams({ strict: false });
-	const params = () => ({
-		cubeId: props.cubeId,
-		setId: props.subset.setId,
-		subsetId: props.subset.id,
-	});
-
-	return (
-		<li>
-			<Link
-				to="/$cubeId/$setId/$subsetId"
-				params={params()}
-				activeOptions={exact}
-				class="mr-9 py-2 text-muted aria-[current=page]:text-(--type-accent)"
-			>
-				{props.subset.name}
-			</Link>
-			<details
-				open={
-					props.searching || props.subset.cases.length === 1 || route().subsetId === props.subset.id
-				}
-			>
-				<summary class="absolute top-0 right-0 size-9 place-content-center text-muted hover:text-base-content">
-					<span class="sr-only">{props.subset.name} cases</span>
-				</summary>
-				<ul>
-					<For each={props.subset.cases}>
-						{(item) => (
-							<li>
-								<Link
-									to="/$cubeId/$setId/$subsetId/$caseId"
-									params={{ ...params(), caseId: item.id }}
-									activeOptions={exact}
-									class="py-2 text-muted aria-[current=page]:text-(--type-accent)"
-								>
-									{item.name}
-								</Link>
-							</li>
-						)}
-					</For>
-				</ul>
-			</details>
-		</li>
 	);
 }
